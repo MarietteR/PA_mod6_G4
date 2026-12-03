@@ -180,10 +180,6 @@ Temporary Items
 *.swp
 *.swo
 *~
-# =====================================================================
-# DEsign and Draft Docs
-# =====================================================================
-DesignDocs/
 
 # Data and models are versioned with DVC, never with Git.
 # DVC writes its own .gitignore next to each tracked output (e.g. data/raw/.gitignore);
