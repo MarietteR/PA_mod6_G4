@@ -1,0 +1,35 @@
+# Data pipeline (TDSP: data acquisition and understanding -> data preparation).
+# `dvc repro` reruns only the stages whose dependencies changed; `dvc dag` shows the graph.
+# Raw data v1 is tracked separately with `dvc add` (data/raw/ESC-50-master.dvc).
+stages:
+  preprocess:
+    cmd: python scripts/preprocessing/main.py
+    deps:
+      - scripts/preprocessing/main.py
+      - src/care_sound_monitor/config.py
+      - src/care_sound_monitor/preprocessing
+      - data/raw/ESC-50-master
+    outs:
+      - data/processed                     # data v2: log-mel, MFCC stats, metadata, config
+    metrics:
+      - reports/preprocessing_report.json:
+          cache: false
+    plots:
+      - reports/audio_audit.csv:
+          cache: false
+
+  eda:
+    cmd: python scripts/eda/main.py
+    deps:
+      - scripts/eda/main.py
+      - src/care_sound_monitor/eda
+      - src/care_sound_monitor/visualization
+      - data/raw/ESC-50-master
+      - data/processed
+      - reports/preprocessing_report.json
+    outs:
+      - reports/figures/eda:
+          cache: false
+    metrics:
+      - reports/eda_summary.json:
+          cache: false

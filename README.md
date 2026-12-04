@@ -15,14 +15,19 @@ Esta plantilla proporciona las siguientes carpetas y archivos:
 
 Ciclo de vida MLOps reproducible (Git + DVC + MLflow, metodología TDSP) sobre el dataset [ESC-50](https://github.com/karolpiczak/ESC-50). Paquete Python: `src/care_sound_monitor`.
 
-### Inicio rápido: adquisición y carga de datos (versión de datos v1)
+### Inicio rápido: datos v1 (crudos) y v2 (procesados)
+
+Instalación del entorno con Poetry: ver [`utils/DEPENDENCIES_USAGE.md`](utils/DEPENDENCIES_USAGE.md).
 
 ```bash
-uv venv --python 3.11 .venv && source .venv/bin/activate   # o: python3.11 -m venv .venv
-pip install -e ".[dev,dvc]"
-python scripts/data_acquisition/main.py    # descarga ESC-50 (commit fijado, SHA-256 verificado), extrae y valida
-pytest -q                                   # pruebas unitarias (offline)
-dvc pull                                    # alternativa a la descarga, una vez configurado el remoto DVC
+poetry install
+poetry run python scripts/data_acquisition/main.py   # v1: descarga ESC-50 (commit fijado, SHA-256 verificado), extrae y valida
+poetry run python scripts/preprocessing/main.py      # v2: limpieza, log-mel y MFCC, particiones y verificación
+poetry run python scripts/eda/main.py                # figuras y cifras del reporte de datos
+poetry run pytest -q                                 # pruebas unitarias (offline)
+poetry run dvc repro                                 # alternativa: ejecuta las etapas de dvc.yaml que cambiaron
 ```
 
-Documentación de esta fase: [`docs/business_understanding/project_charter.md`](docs/business_understanding/project_charter.md), [`docs/data/data_definition.md`](docs/data/data_definition.md), [`docs/data/data_dictionary.md`](docs/data/data_dictionary.md).
+Notebooks comentados: [`scripts/eda/exploratory_data_analysis.ipynb`](scripts/eda/exploratory_data_analysis.ipynb) y [`scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb`](scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb).
+
+Documentación: [`docs/business_understanding/project_charter.md`](docs/business_understanding/project_charter.md), [`docs/data/data_definition.md`](docs/data/data_definition.md), [`docs/data/data_dictionary.md`](docs/data/data_dictionary.md), [`docs/data/data_summary.md`](docs/data/data_summary.md).

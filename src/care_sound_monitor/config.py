@@ -77,3 +77,31 @@ MAJOR_CATEGORIES: dict[int, str] = {
     3: "Interior/domestic sounds",
     4: "Exterior/urban noises",
 }
+
+# --------------------------------------------------------------------------- #
+# Use groups (project charter): how the care system treats each class
+# --------------------------------------------------------------------------- #
+#: Order used in tables and plots.
+USE_GROUP_ORDER: tuple[str, ...] = ("urgent", "health", "activity", "ambient")
+
+#: Classes of each group that triggers system behaviour; every other class is "ambient" (discarded).
+#: Initial grouping from the project charter (1 + 4 + 16 + 29 classes); to be reviewed with stakeholders.
+USE_GROUPS: dict[str, tuple[str, ...]] = {
+    "urgent": ("glass_breaking",),
+    "health": ("coughing", "sneezing", "breathing", "snoring"),
+    "activity": (
+        "footsteps", "door_wood_knock", "door_wood_creaks",                  # moving around the home
+        "pouring_water", "water_drops", "toilet_flush", "brushing_teeth",     # water and hygiene
+        "drinking_sipping", "can_opening",                                    # kitchen
+        "washing_machine", "vacuum_cleaner", "clock_alarm",                   # appliances
+        "keyboard_typing", "mouse_click", "laughing", "clapping",             # leisure / presence
+    ),
+}
+
+
+def use_group(category: str) -> str:
+    """Use group of an ESC-50 class name (``"ambient"`` when not listed in :data:`USE_GROUPS`)."""
+    for group, classes in USE_GROUPS.items():
+        if category in classes:
+            return group
+    return "ambient"

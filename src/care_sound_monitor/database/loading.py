@@ -28,6 +28,7 @@ def load_metadata(dataset_dir: Path = config.DATASET_DIR) -> pd.DataFrame:
     Added columns:
       * ``clip_id``: Freesound clip ID parsed from the filename.
       * ``major_category``: one of the five README groups (``target // 10``).
+      * ``use_group``: how the care system treats the class (urgent, health, activity, ambient).
       * ``path``: absolute path of the WAV file.
     """
     dataset_dir = Path(dataset_dir)
@@ -52,7 +53,9 @@ def load_metadata(dataset_dir: Path = config.DATASET_DIR) -> pd.DataFrame:
         categories=list(config.MAJOR_CATEGORIES.values()),
     )
     df["category"] = df["category"].astype("category")
-    df["path"] = [str(dataset_dir / config.AUDIO_RELDIR / f) for f in df["filename"]]
+    df["use_group"] = pd.Categorical(df["category"].astype(str).map(config.use_group),
+                                     categories=list(config.USE_GROUP_ORDER))
+    df["path"] =[str(dataset_dir / config.AUDIO_RELDIR / f) for f in df["filename"]]
     return df
 
 
