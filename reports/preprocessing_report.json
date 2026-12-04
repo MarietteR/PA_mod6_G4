@@ -1,0 +1,165 @@
+{
+  "generated_at": "2026-12-03T05:46:47+00:00",
+  "data_version": "v2",
+  "input": "data/raw/ESC-50-master",
+  "config": {
+    "sr_orig": 44100,
+    "sr": 16000,
+    "clip_seconds": 5.0,
+    "zero_eps": 1e-05,
+    "silence_dbfs": -50.0,
+    "clipping_threshold": 0.999,
+    "clipping_fraction": 0.01,
+    "min_event_s": 0.25,
+    "frame_s": 0.02,
+    "target_rms_dbfs": -26.0,
+    "peak_limit": 0.95,
+    "noise_floor_min_dbfs": -70.0,
+    "noise_floor_max_dbfs": -35.0,
+    "noise_type": "pink",
+    "fade_s": 0.01,
+    "n_mels": 64,
+    "n_fft": 1024,
+    "hop": 320,
+    "fmin": 20,
+    "fmax": 8000,
+    "n_mfcc": 20,
+    "split_by_fold": {
+      "1": "train",
+      "2": "train",
+      "3": "train",
+      "4": "val",
+      "5": "test"
+    },
+    "seed": 42,
+    "n_samples": 80000,
+    "n_frames": 251
+  },
+  "outputs": {
+    "logmel_features.npy": "data/processed/logmel_features.npy",
+    "mfcc_stats.npy": "data/processed/mfcc_stats.npy",
+    "metadata_processed.csv": "data/processed/metadata_processed.csv",
+    "preprocessing_config.json": "data/processed/preprocessing_config.json",
+    "audio_audit": "reports/audio_audit.csv"
+  },
+  "shapes": {
+    "logmel_features": [
+      2000,
+      64,
+      251
+    ],
+    "mfcc_stats": [
+      2000,
+      40
+    ]
+  },
+  "raw_quality_flags": {
+    "is_silent": 1,
+    "is_clipped": 55,
+    "is_padded": 402,
+    "is_short_event": 169,
+    "is_hf_rich": 714
+  },
+  "cleaning": {
+    "trimmed_clips": 402,
+    "gain_db_median": -3.542362124854848,
+    "noise_floor_dbfs_median": -41.19388755987921
+  },
+  "splits": {
+    "train": 1196,
+    "val": 398,
+    "test": 397,
+    "excluded": 9
+  },
+  "excluded_clips": [
+    "2-131943-A-38.wav",
+    "2-134049-A-6.wav",
+    "3-131943-A-37.wav",
+    "3-134049-A-1.wav",
+    "4-209698-A-37.wav",
+    "4-234879-A-6.wav",
+    "5-209698-A-38.wav",
+    "5-234879-A-1.wav",
+    "5-234879-B-1.wav"
+  ],
+  "leakage_probe": {
+    "artifacts": {
+      "before": {
+        "features": [
+          "rms_dbfs",
+          "peak",
+          "zero_frac",
+          "lead_zero_s",
+          "tail_zero_s",
+          "active_s",
+          "bw_99"
+        ],
+        "mean_acc": 0.248,
+        "std_acc": 0.02561249694973139,
+        "per_fold": [
+          0.2575,
+          0.2175,
+          0.2875,
+          0.255,
+          0.2225
+        ],
+        "chance": 0.02
+      },
+      "after": {
+        "features": [
+          "rms_dbfs",
+          "peak",
+          "zero_frac",
+          "lead_zero_s",
+          "tail_zero_s",
+          "active_s",
+          "bw_99"
+        ],
+        "mean_acc": 0.2045,
+        "std_acc": 0.010295630140986998,
+        "per_fold": [
+          0.2225,
+          0.2075,
+          0.2025,
+          0.1975,
+          0.1925
+        ],
+        "chance": 0.02
+      }
+    },
+    "padding": {
+      "before": {
+        "features": [
+          "lead_zero_s",
+          "tail_zero_s"
+        ],
+        "mean_acc": 0.037,
+        "std_acc": 0.0076485292703891775,
+        "per_fold": [
+          0.045,
+          0.0325,
+          0.03,
+          0.03,
+          0.0475
+        ],
+        "chance": 0.02
+      },
+      "after": {
+        "features": [
+          "lead_zero_s",
+          "tail_zero_s"
+        ],
+        "mean_acc": 0.023,
+        "std_acc": 0.00291547594742265,
+        "per_fold": [
+          0.02,
+          0.025,
+          0.0225,
+          0.0275,
+          0.02
+        ],
+        "chance": 0.02
+      }
+    }
+  }
+}
