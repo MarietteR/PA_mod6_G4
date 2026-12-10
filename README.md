@@ -24,10 +24,11 @@ poetry install
 poetry run python scripts/data_acquisition/main.py   # v1: descarga ESC-50 (commit fijado, SHA-256 verificado), extrae y valida
 poetry run python scripts/preprocessing/main.py      # v2: limpieza, log-mel y MFCC, particiones y verificación
 poetry run python scripts/eda/main.py                # figuras y cifras del reporte de datos
+poetry run python scripts/feature_extraction/main.py  # fase 3: características F2 y F4 (YAMNet) en data/features/
 poetry run pytest -q                                 # pruebas unitarias (offline)
 poetry run dvc repro                                 # alternativa: ejecuta las etapas de dvc.yaml que cambiaron
 ```
 
-Notebooks comentados: [`scripts/eda/exploratory_data_analysis.ipynb`](scripts/eda/exploratory_data_analysis.ipynb) y [`scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb`](scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb).
+Notebooks comentados: [`scripts/eda/exploratory_data_analysis.ipynb`](scripts/eda/exploratory_data_analysis.ipynb), [`scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb`](scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb) y [`scripts/feature_extraction/feature_experiments.ipynb`](scripts/feature_extraction/feature_experiments.ipynb).
 
 Documentación: [`docs/business_understanding/project_charter.md`](docs/business_understanding/project_charter.md), [`docs/data/data_definition.md`](docs/data/data_definition.md), [`docs/data/data_dictionary.md`](docs/data/data_dictionary.md), [`docs/data/data_summary.md`](docs/data/data_summary.md).

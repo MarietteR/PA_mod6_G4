@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-12-10T04:39:30+00:00",
+  "features": {
+    "F2": {
+      "file": "logmel_stats.npy",
+      "shape": [
+        2000,
+        360
+      ],
+      "sha256": "c577a238cf123ed77ad762fceba3bd85b49bbf938c91623a8a9b68e437d81e33"
+    },
+    "F4": {
+      "file": "yamnet_meanmax.npy",
+      "shape": [
+        2000,
+        2048
+      ],
+      "sha256": "676abb73db016baa283dcab11b256790f0f9ce4f84cc259449fee49030afb603"
+    }
+  },
+  "parameters": {
+    "yamnet_url": "https://tfhub.dev/google/yamnet/1?tf-hub-format=compressed",
+    "yamnet_sha256": "b80da2a1a56926fb0767205051a200dd7b3beaf3ea1ea126c42a53943996e5e0",
+    "yamnet_pooling": "mean_max",
+    "mutual_info_k": 20,
+    "pca_components": 256
+  },
+  "seconds": 36.9,
+  "versions": {
+    "numpy": "2.4.6",
+    "librosa": "0.11.0",
+    "tensorflow": "2.22.0"
+  }
+}
