@@ -48,3 +48,57 @@ stages:
     metrics:
       - reports/feature_report.json:
           cache: false
+
+  modeling:
+    cmd: python scripts/modeling/main.py
+    deps:
+      - scripts/modeling/main.py
+      - src/care_sound_monitor/models
+      - src/care_sound_monitor/training/data.py
+      - data/processed
+      - data/features
+    params:
+      - models
+      - keras
+    metrics:
+      - reports/modeling/model_specs.json:
+          cache: false
+
+  train:                                   # about 30-60 min
+    cmd: python scripts/training/main.py
+    deps:
+      - scripts/training/main.py
+      - src/care_sound_monitor/models
+      - src/care_sound_monitor/training
+      - data/processed
+      - data/features
+    params: [seed, repeat_seeds, split, keras, models, search, selection]
+    outs:
+      - models                             # selection.json: the locked winner
+      - reports/modeling/training_history.csv:
+          cache: false
+    metrics:
+      - reports/modeling/validation_results.json:
+          cache: false
+
+  evaluate:                                # about 30 min; the only use of fold 5
+    cmd: python scripts/evaluation/main.py
+    deps:
+      - scripts/evaluation/main.py
+      - src/care_sound_monitor/evaluation
+      - src/care_sound_monitor/models
+      - src/care_sound_monitor/training
+      - src/care_sound_monitor/visualization/modeling.py
+      - models/selection.json
+      - reports/modeling/training_history.csv
+      - data/processed
+      - data/features
+    params: [seed, evaluation]
+    outs:
+      - reports/modeling/cv_predictions.csv:
+          cache: false
+      - reports/figures/modeling:
+          cache: false
+    metrics:
+      - reports/modeling/metrics.json:
+          cache: false

@@ -12,5 +12,34 @@ features:
   yamnet_url: "https://tfhub.dev/google/yamnet/1?tf-hub-format=compressed"
   yamnet_sha256: b80da2a1a56926fb0767205051a200dd7b3beaf3ea1ea126c42a53943996e5e0
   yamnet_pooling: mean_max   # F4: mean and maximum of the 10 YAMNet frames
+  yamnet_min_level_dbfs: -60 # F4: ignore the frames below this level; silence distorts YAMNet
   mutual_info_k: 20          # S1: number of MFCC values to keep
   pca_components: 256        # S2: size of F4 after PCA
+
+keras:                       # training settings of M1 and M2
+  batch_size: 32
+  max_epochs: 100
+  patience: 8                # epochs without a better val_loss before training stops
+
+models:                      # start values; step 3 searches the best ones for M1, M2 and M3
+  B0: {strategy: stratified}
+  B1: {C: 1.0, max_iter: 3000}
+  M1: {blocks: 4, dropout: 0.4, learning_rate: 0.001, augment: true, bn_momentum: 0.9}
+  M2: {units: 0, dropout: 0.3, learning_rate: 0.001}
+  M3: {C: 0.01, pca: 256, max_iter: 3000}
+  F1_RF: {n_estimators: 500}
+  F1_S1_RF: {k: 20, n_estimators: 500}
+  F2_SVM: {C: 10}
+
+search:                      # step 3: values to try, with fold 4 as validation
+  M1: {learning_rate: [0.001, 0.0003]}
+  M2: {units: [0, 128, 256], dropout: [0.2, 0.3, 0.5], learning_rate: [0.0001, 0.01],  # minimum, maximum
+       max_trials: 20, executions_per_trial: 3}
+  M3: {C: [0.001, 0.01, 0.1, 1]}
+
+selection:
+  tie_margin: 0.01           # closer than this in macro-F1: the model with fewer trained parameters wins
+
+evaluation:
+  bootstrap_samples: 1000
+  confidence: 0.95

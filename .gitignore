@@ -199,3 +199,6 @@ Temporary Items
 mlruns.db
 mlartifacts/
 .dvc/config.local
+# Model features (scripts/feature_extraction/main.py) and trained models (scripts/training/main.py).
+/data/features/
+/models/
