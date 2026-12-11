@@ -24,9 +24,22 @@ keras:                       # training settings of M1 and M2
 models:                      # start values; step 3 searches the best ones for M1, M2 and M3
   B0: {strategy: stratified}
   B1: {C: 1.0, max_iter: 3000}
-  M1: {blocks: 4, dropout: 0.4, learning_rate: 0.001, augment: true}
+  M1: {blocks: 4, dropout: 0.4, learning_rate: 0.001, augment: true, bn_momentum: 0.9}
   M2: {units: 0, dropout: 0.3, learning_rate: 0.001}
   M3: {C: 0.01, pca: 256, max_iter: 3000}
   F1_RF: {n_estimators: 500}
   F1_S1_RF: {k: 20, n_estimators: 500}
   F2_SVM: {C: 10}
+
+search:                      # step 3: values to try, with fold 4 as validation
+  M1: {learning_rate: [0.001, 0.0003]}
+  M2: {units: [0, 128, 256], dropout: [0.2, 0.3, 0.5], learning_rate: [0.0001, 0.01],  # minimum, maximum
+       max_trials: 20, executions_per_trial: 3}
+  M3: {C: [0.001, 0.01, 0.1, 1]}
+
+selection:
+  tie_margin: 0.01           # closer than this in macro-F1: the model with fewer trained parameters wins
+
+evaluation:
+  bootstrap_samples: 1000
+  confidence: 0.95

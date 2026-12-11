@@ -16,8 +16,14 @@ INPUT_SHAPE: tuple[int, int, int] = (64, 251, 1)
 FILTERS: tuple[int, ...] = (32, 64, 128, 256, 256)
 
 
-def build_cnn(blocks: int = 4, dropout: float = 0.4, learning_rate: float = 0.001) -> keras.Model:
-    """``blocks`` x [Conv2D 3x3, BatchNorm, ReLU, MaxPool 2x2], global average, dropout and softmax."""
+def build_cnn(blocks: int = 4, dropout: float = 0.4, learning_rate: float = 0.001,
+              bn_momentum: float = 0.9) -> keras.Model:
+    """``blocks`` x [Conv2D 3x3, BatchNorm, ReLU, MaxPool 2x2], global average, dropout and softmax.
+
+    ``bn_momentum``: with the Keras default (0.99) and only 38 batches for each epoch, the BatchNorm
+    averages need about 9 epochs to become stable. Until then ``val_loss`` has no meaning, and early
+    stopping can end the training before the model learns.
+    """
     if not 1 <= blocks <= len(FILTERS):
         raise ValueError(f"blocks must be between 1 and {len(FILTERS)}, not {blocks}")
     net = keras.Sequential(name="M1_small_cnn")
@@ -25,7 +31,7 @@ def build_cnn(blocks: int = 4, dropout: float = 0.4, learning_rate: float = 0.00
     for filters in FILTERS[:blocks]:
         # The convolution has no bias, because BatchNorm has its own.
         net.add(layers.Conv2D(filters, 3, padding="same", use_bias=False))
-        net.add(layers.BatchNormalization())
+        net.add(layers.BatchNormalization(momentum=bn_momentum))
         net.add(layers.ReLU())
         net.add(layers.MaxPooling2D(2))
     net.add(layers.GlobalAveragePooling2D())
@@ -46,7 +52,7 @@ class CnnModel(KerasClassifier):
 
     def build(self) -> keras.Model:
         p = self.params
-        return build_cnn(p["blocks"], p["dropout"], p["learning_rate"])
+        return build_cnn(p["blocks"], p["dropout"], p["learning_rate"], p["bn_momentum"])
 
     def _learn_scaling(self, X) -> None:
         self.stats = train_statistics(X, np.arange(len(X)))

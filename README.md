@@ -26,10 +26,14 @@ poetry run python scripts/preprocessing/main.py      # v2: limpieza, log-mel y M
 poetry run python scripts/eda/main.py                # figuras y cifras del reporte de datos
 poetry run python scripts/feature_extraction/main.py  # fase 3: características F2 y F4 (YAMNet) en data/features/
 poetry run python scripts/modeling/main.py           # fase 3: construye y comprueba los modelos (sin entrenarlos)
+poetry run python scripts/training/main.py           # fase 3: entrena, elige el ganador con el fold 4 y lo fija
+poetry run python scripts/evaluation/main.py         # fase 3: validación de 5 folds, métricas, figuras y registro en MLflow
 poetry run pytest -q                                 # pruebas unitarias (offline)
 poetry run dvc repro                                 # alternativa: ejecuta las etapas de dvc.yaml que cambiaron
 ```
 
-Notebooks comentados: [`scripts/eda/exploratory_data_analysis.ipynb`](scripts/eda/exploratory_data_analysis.ipynb), [`scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb`](scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb), [`scripts/feature_extraction/feature_experiments.ipynb`](scripts/feature_extraction/feature_experiments.ipynb) y [`scripts/modeling/modeling_experiments.ipynb`](scripts/modeling/modeling_experiments.ipynb).
+Notebooks comentados: [`scripts/eda/exploratory_data_analysis.ipynb`](scripts/eda/exploratory_data_analysis.ipynb), [`scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb`](scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb), [`scripts/feature_extraction/feature_experiments.ipynb`](scripts/feature_extraction/feature_experiments.ipynb), [`scripts/modeling/modeling_experiments.ipynb`](scripts/modeling/modeling_experiments.ipynb) y [`scripts/training/training_validation_experiments.ipynb`](scripts/training/training_validation_experiments.ipynb).
+
+Reportes de modelado: [`docs/modeling/baseline_models.md`](docs/modeling/baseline_models.md) y [`docs/modeling/model_report.md`](docs/modeling/model_report.md). Para ver los experimentos: `poetry run mlflow ui --backend-store-uri sqlite:///mlruns.db`.
 
 Documentación: [`docs/business_understanding/project_charter.md`](docs/business_understanding/project_charter.md), [`docs/data/data_definition.md`](docs/data/data_definition.md), [`docs/data/data_dictionary.md`](docs/data/data_dictionary.md), [`docs/data/data_summary.md`](docs/data/data_summary.md).
