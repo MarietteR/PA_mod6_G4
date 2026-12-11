@@ -1,0 +1,167 @@
+{
+  "titulo": "Care Sound Monitor — Reporte anexo de modelamiento",
+  "descripcion": "Este documento sirve como anexo a modeling_experiments.ipynb y un analisis mas detallado a los resultados encontrados en el documento",
+  "secciones": {
+    "1_datos_y_preparacion": {
+      "dataset": "ESC-50",
+      "total_clips": 2000,
+      "total_clases": 50,
+      "procesamiento_audio": {
+        "frecuencia_muestreo_khz": 16,
+        "duracion_clip_segundos": 5
+      },
+      "dimensiones_caracteristicas": {
+        "log_mel": [
+          2000,
+          64,
+          251
+        ],
+        "mfcc": [
+          2000,
+          40
+        ]
+      },
+      "particion": {
+        "entrenamiento": "folds 1–3",
+        "validacion": "fold 4",
+        "prueba": "fold 5"
+      },
+      "registros_filtrados": {
+        "clips_excluidos_fuentes_cruzadas": 9,
+        "entrenamiento": 1196,
+        "validacion": 398,
+        "prueba": 397
+      },
+      "observaciones": "El procesamiento redujo la señal de artefactos de grabación, pero el detector basado en esos descriptores todavía obtuvo 0.2045 de accuracy frente a 0.02 de azar. Por tanto, no se concluye que el riesgo de atajos haya desaparecido."
+    },
+    "2_modelos_baseline_y_comparacion": {
+      "modelos_baseline": [
+        {
+          "modelo": "B0",
+          "descripcion": "Dummy estratificado; referencia mínima."
+        },
+        {
+          "modelo": "B1",
+          "descripcion": "Random Forest con 40 estadísticas MFCC (F1); baseline principal."
+        },
+        {
+          "modelo": "B2",
+          "descripcion": "Regresión logística con F1."
+        },
+        {
+          "modelo": "B2-MI",
+          "descripcion": "Regresión logística con 20 variables MFCC seleccionadas por información mutua."
+        }
+      ],
+      "candidatos_yamnet": {
+        "modelos": [
+          "regresión logística",
+          "SVC RBF",
+          "Extra Trees",
+          "MLP"
+        ],
+        "evaluacion": "F4 y F4 sin cuadros silenciosos, con y sin PCA."
+      },
+      "tecnicas_de_caracteristicas": {
+        "seleccion": {
+          "metodo": "SelectKBest(mutual_info_classif, k=20) sobre F1",
+          "analisis": "El análisis indica que las variables de desviación estándar MFCC concentran señal discriminativa; reducir a 20 variables penaliza ligeramente el F1 Macro."
+        },
+        "reduccion": {
+          "metodo": "StandardScaler + PCA(256) sobre F4 sin silencio",
+          "analisis": "Reduce 2.048 atributos a 256 (87,5 %) y conserva más del 98 % de la varianza."
+        },
+        "yamnet_sin_silencio": {
+          "metodo": "Filtrado en memoria de cuadros inferiores a -60 dBFS antes del pooling mean-max",
+          "analisis": "El artefacto F4 original se conserva sin modificar."
+        }
+      },
+      "resumen_experimental": "El resumen experimental del notebook indica que los candidatos con F4 sin silencio y PCA(256) superan ampliamente al baseline B1 y duplican su F1 Macro, además de mejorar los grupos Urgente y Salud. No se incluyen aquí valores numéricos porque no están disponibles en los datos compartidos."
+    },
+    "3_modelo_convolucional_M1_small_cnn": {
+      "entrada": "Espectrograma log-Mel de 64 bandas y 251 cuadros",
+      "arquitectura_bloques_convolucionales": [
+        {
+          "bloque": 1,
+          "capas_principales": "Conv2D 32 + BatchNorm + ReLU + MaxPooling",
+          "salida": [
+            32,
+            125,
+            32
+          ]
+        },
+        {
+          "bloque": 2,
+          "capas_principales": "Conv2D 64 + BatchNorm + ReLU + MaxPooling",
+          "salida": [
+            16,
+            62,
+            64
+          ]
+        },
+        {
+          "bloque": 3,
+          "capas_principales": "Conv2D 128 + BatchNorm + ReLU + MaxPooling",
+          "salida": [
+            8,
+            31,
+            128
+          ]
+        },
+        {
+          "bloque": 4,
+          "capas_principales": "Conv2D 256 + BatchNorm + ReLU + MaxPooling",
+          "salida": [
+            4,
+            15,
+            256
+          ]
+        }
+      ],
+      "capas_finales": [
+        "Global Average Pooling",
+        "Dropout",
+        "Dense (50 salidas)"
+      ],
+      "parametros": {
+        "totales": 402130,
+        "entrenables": 401170,
+        "no_entrenables": 960
+      },
+      "spec_augment": {
+        "habilitado": true,
+        "parametro": "augment: true",
+        "enmascaramiento_promedio_porcentaje": 20,
+        "enmascaramiento_maximo_porcentaje": 37,
+        "valor_relleno": 0,
+        "descripcion": "Las regiones se rellenan con 0, que representa la media después de estandarizar. Esto evita que la red dependa de una sola banda o instante. Como limitación, una máscara temporal puede ocultar gran parte de eventos cortos, como una tos. Su efecto sobre el desempeño debe medirse en el entrenamiento y la validación."
+      }
+    },
+    "4_configuracion_experimental": {
+      "decisiones": [
+        {
+          "decision": "CNN M1",
+          "valor_inicial": "4 bloques",
+          "motivo": "Costo moderado frente a una red de 5 bloques."
+        },
+        {
+          "decision": "Cabeza YAMNet M2",
+          "valor_inicial": "units: 0",
+          "motivo": "Opción inicial más simple; se compara en el paso 3."
+        },
+        {
+          "decision": "Aumento M1",
+          "valor_inicial": "augment: true",
+          "motivo": "Evaluar el efecto de SpecAugment."
+        },
+        {
+          "decision": "Semillas",
+          "valor_inicial": "42; repeticiones 0, 1 y 2",
+          "motivo": "Reproducibilidad del experimento."
+        }
+      ],
+      "notas": "Los valores son configuraciones iniciales. El entrenamiento utiliza folds 1–3, el ajuste y selección fold 4, y el fold 5 queda reservado para la evaluación final."
+    },
+    "5_conclusion": "El baseline principal es Random Forest sobre MFCC (B1). Los experimentos reportados favorecen las representaciones YAMNet sin cuadros silenciosos y reducidas con PCA, con una mejora aproximada de dos veces el F1 Macro frente a B1. M1_small_cnn es una arquitectura candidata documentada, pero la información disponible no permite afirmar que sea el modelo final seleccionado ni reportar sus métricas individuales."
+  }
+}
