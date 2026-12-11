@@ -1,0 +1,16 @@
+# Parameters of Phase 3 (modeling). See DesignDocs/Phase_3_Modeling/02_Tech_Spec.md.
+# The audio cleaning parameters are in AudioConfig (src/care_sound_monitor/preprocessing/audio.py).
+seed: 42
+repeat_seeds: [0, 1, 2]
+
+split:                       # predefined ESC-50 folds, never random
+  train_folds: [1, 2, 3]
+  val_fold: 4
+  test_fold: 5
+
+features:
+  yamnet_url: "https://tfhub.dev/google/yamnet/1?tf-hub-format=compressed"
+  yamnet_sha256: b80da2a1a56926fb0767205051a200dd7b3beaf3ea1ea126c42a53943996e5e0
+  yamnet_pooling: mean_max   # F4: mean and maximum of the 10 YAMNet frames
+  mutual_info_k: 20          # S1: number of MFCC values to keep
+  pca_components: 256        # S2: size of F4 after PCA

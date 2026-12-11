@@ -33,3 +33,18 @@ stages:
     metrics:
       - reports/eda_summary.json:
           cache: false
+
+  features:
+    cmd: python scripts/feature_extraction/main.py
+    deps:
+      - scripts/feature_extraction/main.py
+      - src/care_sound_monitor/features
+      - data/raw/ESC-50-master
+      - data/processed
+    params:
+      - features
+    outs:
+      - data/features                      # F2: log-mel statistics, F4: YAMNet embeddings
+    metrics:
+      - reports/feature_report.json:
+          cache: false

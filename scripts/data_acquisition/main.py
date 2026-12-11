@@ -19,7 +19,7 @@ import argparse
 import json
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from care_sound_monitor import config
@@ -62,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
 
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps({
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "source": {"repo": config.SOURCE_REPO, "commit": config.SOURCE_COMMIT,
                    "url": config.SOURCE_URL, "sha256": config.SOURCE_SHA256},
         "dataset_dir": str(dataset_dir.relative_to(config.PROJECT_ROOT)
