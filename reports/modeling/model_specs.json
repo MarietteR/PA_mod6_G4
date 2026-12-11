@@ -1,0 +1,117 @@
+{
+  "B0": {
+    "feature": "F1",
+    "input_shape": [
+      40
+    ],
+    "layers": [
+      "DummyClassifier"
+    ],
+    "trained_params": 0,
+    "output_check": "passed"
+  },
+  "B1": {
+    "feature": "F1",
+    "input_shape": [
+      40
+    ],
+    "layers": [
+      "StandardScaler",
+      "LogisticRegression"
+    ],
+    "trained_params": 2050,
+    "output_check": "passed"
+  },
+  "M1": {
+    "feature": "F3",
+    "input_shape": [
+      64,
+      251,
+      1
+    ],
+    "layers": [
+      "Conv2D",
+      "BatchNormalization",
+      "ReLU",
+      "MaxPooling2D",
+      "Conv2D",
+      "BatchNormalization",
+      "ReLU",
+      "MaxPooling2D",
+      "Conv2D",
+      "BatchNormalization",
+      "ReLU",
+      "MaxPooling2D",
+      "Conv2D",
+      "BatchNormalization",
+      "ReLU",
+      "MaxPooling2D",
+      "GlobalAveragePooling2D",
+      "Dropout",
+      "Dense"
+    ],
+    "trained_params": 401170,
+    "output_check": "passed"
+  },
+  "M2": {
+    "feature": "F4",
+    "input_shape": [
+      2048
+    ],
+    "layers": [
+      "BatchNormalization",
+      "Dropout",
+      "Dense"
+    ],
+    "trained_params": 106546,
+    "output_check": "passed"
+  },
+  "M3": {
+    "feature": "F4",
+    "input_shape": [
+      2048
+    ],
+    "layers": [
+      "StandardScaler",
+      "PCA",
+      "LogisticRegression"
+    ],
+    "trained_params": 12850,
+    "output_check": "passed"
+  },
+  "F1_RF": {
+    "feature": "F1",
+    "input_shape": [
+      40
+    ],
+    "layers": [
+      "RandomForestClassifier"
+    ],
+    "trained_params": 0,
+    "output_check": "passed"
+  },
+  "F1_S1_RF": {
+    "feature": "F1",
+    "input_shape": [
+      40
+    ],
+    "layers": [
+      "SelectKBest",
+      "RandomForestClassifier"
+    ],
+    "trained_params": 0,
+    "output_check": "passed"
+  },
+  "F2_SVM": {
+    "feature": "F2",
+    "input_shape": [
+      360
+    ],
+    "layers": [
+      "StandardScaler",
+      "SVC"
+    ],
+    "trained_params": 0,
+    "output_check": "passed"
+  }
+}

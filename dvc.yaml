@@ -48,3 +48,18 @@ stages:
     metrics:
       - reports/feature_report.json:
           cache: false
+
+  modeling:
+    cmd: python scripts/modeling/main.py
+    deps:
+      - scripts/modeling/main.py
+      - src/care_sound_monitor/models
+      - src/care_sound_monitor/training/data.py
+      - data/processed
+      - data/features
+    params:
+      - models
+      - keras
+    metrics:
+      - reports/modeling/model_specs.json:
+          cache: false

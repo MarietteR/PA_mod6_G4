@@ -37,6 +37,7 @@ from care_sound_monitor.features import (
     fetch_yamnet,
     load_yamnet,
     logmel_statistics,
+    loud_frames,
     pool_frames,
     save_features,
     verify_features,
@@ -79,9 +80,11 @@ def extract(args: argparse.Namespace) -> dict:
 
     model = load_yamnet(fetch_yamnet(params["yamnet_url"], params["yamnet_sha256"], args.yamnet_dir))
     log.info("YAMNet loaded; computing the embeddings of %d clips", len(meta))
-    frames = embed_files(model, meta["path"], meta["filename"], cfg)
-    yamnet = pool_frames(frames, params["yamnet_pooling"])
-    log.info("F4 ready: %s", yamnet.shape)
+    frames, levels = embed_files(model, meta["path"], meta["filename"], cfg)
+    keep = loud_frames(levels, params["yamnet_min_level_dbfs"])
+    yamnet = pool_frames(frames, params["yamnet_pooling"], keep)
+    silent = {"frames": int((~keep).sum()), "clips": int((~keep).any(axis=1).sum())}
+    log.info("F4 ready: %s; %d silent frames ignored in %d clips", yamnet.shape, *silent.values())
 
     paths = save_features(stats, yamnet, args.out_dir)
     shapes = verify_features(args.out_dir, args.processed_dir)
@@ -89,6 +92,7 @@ def extract(args: argparse.Namespace) -> dict:
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "features": {name: {"file": path.name, "shape": shapes[name], "sha256": sha256sum(path)}
                      for name, path in paths.items()},
+        "silent_ignored": silent,
         "parameters": params,
         "seconds": round(time.perf_counter() - start, 1),
         "versions": {p: version(p) for p in ("numpy", "librosa", "tensorflow")},

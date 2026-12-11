@@ -4,6 +4,11 @@ YAMNet takes a 16 kHz waveform and returns one 1,024-value embedding for each
 0.96 s window, every 0.48 s: 10 frames for a 5 s clip. :func:`pool_frames` joins
 the frames into one vector per clip.
 
+YAMNet gives near-silent frames embeddings up to 20 times larger than normal. The
+Phase 2 cleaning fills short clips with a very quiet noise, so these frames would
+show the model which clips were trimmed. :func:`loud_frames` finds them, to leave
+them out of the pooling.
+
 The model is loaded with ``tf.saved_model.load``, because ``tensorflow-hub``
 does not import with recent ``setuptools`` versions.
 """
@@ -15,6 +20,7 @@ import shutil
 import tarfile
 import tempfile
 from collections.abc import Iterable
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +29,7 @@ from care_sound_monitor.database import download_archive
 from care_sound_monitor.preprocessing import AudioConfig, preprocess_clip, read_mono, resample
 
 EMBEDDING_SIZE: int = 1024
+WINDOW, HOP = 15_360, 7_680  # samples of one YAMNet frame and its step, at 16 kHz
 POOLING_METHODS: tuple[str, ...] = ("mean", "max", "mean_max", "mean_std")
 
 
@@ -65,30 +72,61 @@ def embed_frames(model, wave_16k: np.ndarray) -> np.ndarray:
     return np.asarray(embeddings, dtype=np.float32)
 
 
-def pool_frames(frames: np.ndarray, method: str = "mean_max") -> np.ndarray:
-    """Join frames over time: ``(..., n_frames, 1024)`` -> ``(..., 1024)`` or ``(..., 2048)``."""
+def frame_levels(wave_16k: np.ndarray) -> np.ndarray:
+    """RMS level (dBFS) of each window that YAMNet sees: ``(n_frames,)``, in the order of :func:`embed_frames`."""
+    wave = np.asarray(wave_16k, dtype=np.float64)
+    n_frames = 1 + max(0, int(np.ceil((len(wave) - WINDOW) / HOP)))  # YAMNet pads the last window
+    power = [np.mean(wave[i * HOP:i * HOP + WINDOW] ** 2) for i in range(n_frames)]
+    return 10.0 * np.log10(np.maximum(power, 1e-20))
+
+
+def loud_frames(levels: np.ndarray, min_level: float) -> np.ndarray:
+    """Mask of the frames at ``min_level`` dBFS or more: ``(..., n_frames)`` booleans.
+
+    If all the frames of a clip are below the limit, only its loudest frame stays.
+    """
+    levels = np.asarray(levels)
+    keep = levels >= min_level
+    return np.where(keep.any(axis=-1, keepdims=True), keep, levels == levels.max(axis=-1, keepdims=True))
+
+
+def pool_frames(frames: np.ndarray, method: str = "mean_max", keep: np.ndarray | None = None) -> np.ndarray:
+    """Join frames over time: ``(..., n_frames, 1024)`` -> ``(..., 1024)`` or ``(..., 2048)``.
+
+    ``keep`` is a ``(..., n_frames)`` mask, e.g. from :func:`loud_frames`; the other frames do not count.
+    """
     if method not in POOLING_METHODS:
         raise ValueError(f"Unknown pooling {method!r}; use one of: {', '.join(POOLING_METHODS)}")
-    parts = {"mean": np.mean, "max": np.max, "std": np.std}
+    mask = np.ones(frames.shape[:-1], dtype=bool) if keep is None else np.asarray(keep, dtype=bool)
+    where = np.broadcast_to(mask[..., None], frames.shape)
+    parts = {"mean": partial(np.mean, where=where), "std": partial(np.std, where=where),
+             "max": partial(np.max, where=where, initial=-np.inf)}
     pooled = [parts[p](frames, axis=-2) for p in method.split("_")]
     return np.concatenate(pooled, axis=-1).astype(np.float32)
 
 
-def embed_clip(model, wave_16k: np.ndarray, method: str = "mean_max") -> np.ndarray:
-    """Pooled embedding of one 16 kHz clip: ``(2048,)`` with the default pooling."""
-    return pool_frames(embed_frames(model, wave_16k), method)
+def embed_clip(model, wave_16k: np.ndarray, method: str = "mean_max",
+               min_level: float | None = None) -> np.ndarray:
+    """Pooled embedding of one 16 kHz clip: ``(2048,)`` with the default pooling.
+
+    ``min_level`` (dBFS) ignores the silent frames. Use the value of ``params.yaml``.
+    """
+    keep = None if min_level is None else loud_frames(frame_levels(wave_16k), min_level)
+    return pool_frames(embed_frames(model, wave_16k), method, keep)
 
 
 def embed_files(model, paths: Iterable[str], filenames: Iterable[str], cfg: AudioConfig,
-                clean: bool = True) -> np.ndarray:
-    """Frame embeddings of many WAV files, in order: ``(n, n_frames, 1024)``.
+                clean: bool = True) -> tuple[np.ndarray, np.ndarray]:
+    """Embeddings and levels of the frames of many WAV files, in order.
 
+    Returns ``(frames, levels)`` with the shapes ``(n, n_frames, 1024)`` and ``(n, n_frames)``.
     ``clean=True`` applies the Phase 2 cleaning (:func:`preprocess_clip`), as the
     final features do; ``clean=False`` only resamples, for comparison.
     """
-    out = []
+    frames, levels = [], []
     for path, filename in zip(paths, filenames, strict=True):
         y, sr, _ = read_mono(path)
         wave = preprocess_clip(y, sr, filename, cfg)[0] if clean else resample(y, sr, cfg.sr)
-        out.append(embed_frames(model, wave))
-    return np.stack(out)
+        frames.append(embed_frames(model, wave))
+        levels.append(frame_levels(wave))
+    return np.stack(frames), np.stack(levels)
