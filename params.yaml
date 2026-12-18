@@ -43,3 +43,10 @@ selection:
 evaluation:
   bootstrap_samples: 1000
   confidence: 0.95
+
+serving:                     # Phase 4. Written into models/serving/serving_config.json by the export
+  top_k: 5
+  alert_groups: [urgent]     # D1: groups that can raise an alert
+  alert_min_probability: 0.5 # D1: minimum probability of the top class for an alert
+  min_seconds: 0.25          # shorter audio is refused (AudioConfig.min_event_s)
+  max_seconds: 30            # longer audio is refused; only the first 5 s are used

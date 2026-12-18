@@ -1,0 +1,11 @@
+# The image gets the package, the start command and the serving bundle only.
+*
+!pyproject.toml
+!README.md
+!requirements-serving.txt
+!src/
+!scripts/deployment/main.py
+!models/serving/
+**/__pycache__
+**/*.pyc
+**/*.ipynb

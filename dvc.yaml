@@ -74,7 +74,7 @@ stages:
       - data/features
     params: [seed, repeat_seeds, split, keras, models, search, selection]
     outs:
-      - models                             # selection.json: the locked winner
+      - models/selection.json              # the locked winner
       - reports/modeling/training_history.csv:
           cache: false
     metrics:
@@ -102,3 +102,17 @@ stages:
     metrics:
       - reports/modeling/metrics.json:
           cache: false
+
+  export:                                  # Phase 4: serving bundle of the champion; about 1 min
+    cmd: python scripts/inference/main.py export
+    deps:
+      - scripts/inference/main.py
+      - src/care_sound_monitor/inference
+      - reports/modeling/metrics.json      # written when the champion is registered
+      - data/external/yamnet/model
+    params:
+      - serving
+      - features.yamnet_pooling
+      - features.yamnet_min_level_dbfs
+    outs:
+      - models/serving
