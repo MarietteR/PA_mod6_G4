@@ -28,8 +28,18 @@ poetry run python scripts/feature_extraction/main.py  # fase 3: características
 poetry run python scripts/modeling/main.py           # fase 3: construye y comprueba los modelos (sin entrenarlos)
 poetry run python scripts/training/main.py           # fase 3: entrena, elige el ganador con el fold 4 y lo fija
 poetry run python scripts/evaluation/main.py         # fase 3: validación de 5 folds, métricas, figuras y registro en MLflow
+poetry run python scripts/inference/main.py export   # fase 4: paquete de servicio del campeón en models/serving/ (sin MLflow)
+poetry run python scripts/inference/main.py check    # fase 4: compara el paquete con las predicciones del fold 5 de la fase 3
+poetry run python scripts/inference/main.py predict data/raw/ESC-50-master/audio/5-221528-A-39.wav  # clase, grupo y alerta
 poetry run pytest -q                                 # pruebas unitarias (offline)
 poetry run dvc repro                                 # alternativa: ejecuta las etapas de dvc.yaml que cambiaron
+```
+
+Inferencia desde Python (fase 4; carga `models/serving/` o `$CSM_BUNDLE_DIR` en la primera llamada):
+
+```python
+from care_sound_monitor.inference import predict
+predict("data/raw/ESC-50-master/audio/5-221528-A-39.wav").pairs()   # [("glass_breaking", 0.93), ...]
 ```
 
 Notebooks comentados: [`scripts/eda/exploratory_data_analysis.ipynb`](scripts/eda/exploratory_data_analysis.ipynb), [`scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb`](scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb), [`scripts/feature_extraction/feature_experiments.ipynb`](scripts/feature_extraction/feature_experiments.ipynb), [`scripts/modeling/modeling_experiments.ipynb`](scripts/modeling/modeling_experiments.ipynb) y [`scripts/training/training_validation_experiments.ipynb`](scripts/training/training_validation_experiments.ipynb).
