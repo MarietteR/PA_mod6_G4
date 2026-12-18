@@ -71,6 +71,13 @@ def make_labels(class_names: list[str]) -> list[dict]:
             for i, name in enumerate(class_names)]
 
 
+def _readable(folder: Path) -> None:
+    """Folders 755 and files 644: any user can read the bundle (the YAMNet archive has private modes)."""
+    folder.chmod(0o755)
+    for p in folder.rglob("*"):
+        p.chmod(0o755 if p.is_dir() else 0o644)
+
+
 # --------------------------------------------------------------------------- #
 # Export (training environment)
 # --------------------------------------------------------------------------- #
@@ -139,6 +146,7 @@ def export_bundle(out_dir: Path, params: dict, class_names: list[str],
             "versions": {p: _version(p) for p in ("numpy", "scikit-learn", "tensorflow", "keras", "soundfile")},
         }
         (tmp / SETTINGS_FILE).write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+        _readable(tmp)
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
         raise

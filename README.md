@@ -42,6 +42,16 @@ from care_sound_monitor.inference import predict
 predict("data/raw/ESC-50-master/audio/5-221528-A-39.wav").pairs()   # [("glass_breaking", 0.93), ...]
 ```
 
+API REST (fase 4; detalles en [`docs/deployment/deploymentdoc.md`](docs/deployment/deploymentdoc.md)):
+
+```bash
+poetry run python scripts/deployment/main.py                # inicia la API en http://localhost:8000 (docs en /docs)
+poetry run python scripts/deployment/main.py --benchmark 50 # mide una API en marcha: arranque y latencia
+docker build -t care-sound-monitor:<versión> .              # imagen con models/serving/ (<versión> = registry_version)
+docker run --rm -p 8000:8000 care-sound-monitor:<versión>
+curl -X POST "http://localhost:8000/predict?top_k=3" -F "file=@data/raw/ESC-50-master/audio/5-221528-A-39.wav"
+```
+
 Notebooks comentados: [`scripts/eda/exploratory_data_analysis.ipynb`](scripts/eda/exploratory_data_analysis.ipynb), [`scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb`](scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb), [`scripts/feature_extraction/feature_experiments.ipynb`](scripts/feature_extraction/feature_experiments.ipynb), [`scripts/modeling/modeling_experiments.ipynb`](scripts/modeling/modeling_experiments.ipynb) y [`scripts/training/training_validation_experiments.ipynb`](scripts/training/training_validation_experiments.ipynb).
 
 Reportes de modelado: [`docs/modeling/baseline_models.md`](docs/modeling/baseline_models.md) y [`docs/modeling/model_report.md`](docs/modeling/model_report.md). Para ver los experimentos: `poetry run mlflow ui --backend-store-uri sqlite:///mlruns.db`.

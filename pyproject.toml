@@ -24,7 +24,10 @@ dependencies = [
     "mlflow (>=3.18.1,<4.0.0)",
     "keras-tuner (>=1.4.8,<2.0.0)",
     "tensorboard (>=2.22.0,<3.0.0)",
-    "pyyaml (>=6.0.4,<7.0.0)"
+    "pyyaml (>=6.0.4,<7.0.0)",
+    "fastapi (>=0.168.3,<0.169.0)",
+    "uvicorn (>=0.58.0,<0.59.0)",
+    "python-multipart (>=0.0.36,<0.0.37)"
 ]
 
 [project.optional-dependencies]
@@ -46,5 +49,6 @@ dev = [
     "pytest",
     "ruff",
     "ipython",
-    "nbconvert (>=7.17.2,<8.0.0)"
+    "nbconvert (>=7.17.2,<8.0.0)",
+    "httpx (>=0.29.0,<0.30.0)"
 ]
