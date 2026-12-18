@@ -1,2 +1,4 @@
-# post cloud
-Para desplegar en FastAPI Cloud
+from care_sound_monitor.api import API
+
+api = API()
+app = api.app
