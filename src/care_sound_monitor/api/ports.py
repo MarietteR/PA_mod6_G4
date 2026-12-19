@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-# The core types. Importing them does not import TensorFlow (plan 2, decision Q5).
+# The core types. Importing them does not import TensorFlow, so the API tests can use a fake predictor.
 from care_sound_monitor.inference.predictor import AudioError, ClassScore, Prediction
 
 __all__ = ["AudioError", "ClassScore", "Prediction", "SoundPredictor"]

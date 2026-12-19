@@ -1,13 +1,13 @@
 # Despliegue de modelos
 
-Servicio web que recibe un clip de audio y devuelve el nombre del sonido, su grupo de uso y su estado de alerta, como pide el acta del proyecto (sección «Despliegue»). Diseño: `DesignDocs/Phase_4_Deployment/02_Tech_Spec.md`.
+Servicio web que recibe un clip de audio y devuelve el nombre del sonido, su grupo de uso y su estado de alerta, como pide el acta del proyecto (sección «Despliegue»). El diseño del código está en `src/care_sound_monitor/inference/README.md` (núcleo de inferencia) y `src/care_sound_monitor/api/README.md` (API).
 
 > **Estado (19 de diciembre de 2026).** El servicio usa el campeón de la fase 3 (M3, versión 1 del registro). El paquete se exportó en el entorno bloqueado de Poetry y coincide con las predicciones de la fase 3 en los 397 clips del fold 5. Las cifras de este documento se midieron con ese modelo.
 
 ## Infraestructura
 
 - **Nombre del modelo:** `esc50-classifier`, alias `champion`, en el registro de MLflow (`mlruns.db`). Modelo: **M3**, versión **1** del registro (run `80af3fdaae584a25a4d98254f1bb4f4f`), es decir, embeddings YAMNet (media y máximo, 2048 valores), escalado, PCA a 256 y regresión logística. El paquete de servicio guarda el origen exacto del modelo en `models/serving/serving_config.json`: `model_name`, `registry_version`, `run_id`, `git_commit` y `data_version`. La etiqueta de la imagen Docker es la versión del registro (`care-sound-monitor:1`). El modelo se entrenó en Google Colab con el código del commit `b1bc09e`; MLflow y el paquete muestran `git_commit: unknown` porque el archivo enviado a Colab no incluía `.git` (ver `docs/modeling/model_report.md`).
-- **Plataforma de despliegue:** contenedor Docker. La referencia es un computador de la red local, por ejemplo el del hogar o el del cuidador (decisión D3). Así el audio no sale de la casa y no hay costo de nube. La misma imagen funciona en una VM en la nube o en un servicio de contenedores sin servidor (ver «Costos»).
+- **Plataforma de despliegue:** contenedor Docker. La referencia es un computador de la red local, por ejemplo el del hogar o el del cuidador. Así el audio no sale de la casa y no hay costo de nube. La misma imagen funciona en una VM en la nube o en un servicio de contenedores sin servidor (ver «Costos»).
 - **Requisitos técnicos:**
 
   | Recurso | Valor | Nota |
@@ -47,7 +47,7 @@ Servicio web que recibe un clip de audio y devuelve el nombre del sonido, su gru
       MLFLOW -->|"scripts/inference/main.py export<br/>(entorno de entrenamiento)"| BUNDLE
   ```
 
-  Relación con el ADR-0001: el paquete es el `artifact`, `POST /predict` es `Predict` y `Predictor.predict()` es `Process`. El contrato de interfaz es el esquema OpenAPI (`/docs`, `/openapi.json`). Quedan para una fase posterior: ONNX, `POST /feedback`, la base de datos de producción y las notificaciones (decisión D5).
+  **Fuera del alcance actual:** la exportación a ONNX, `POST /feedback`, la base de datos de producción y las notificaciones a dispositivos. Con puertos y adaptadores, se pueden agregar sin cambiar el núcleo de inferencia. El contrato de interfaz es el esquema OpenAPI (`/docs`, `/openapi.json`).
 
 ### Costos
 
@@ -211,18 +211,18 @@ Otros costos: el registro de imágenes (≈ 0,10 USD por GB al mes, es decir ≈
 | Tamaño de la imagen | 2,79 GB (meta: < 2 GB, **no cumplida**) | `docker image ls` |
 | Pruebas | 34 de inferencia y 23 de la API; las pruebas de la API no cargan TensorFlow | `poetry run pytest -q` |
 
-**La imagen no cumple la meta de 2 GB** porque TensorFlow 2.22 ocupa 2,04 GB y el resto suma ≈ 0,75 GB. Hay dos opciones para reducirla en una fase posterior: convertir YAMNet y el modelo a ONNX o TFLite (ADR-0001), que eliminaría TensorFlow, o calcular el embedding en el dispositivo del borde.
+**La imagen no cumple la meta de 2 GB** porque TensorFlow 2.22 ocupa 2,04 GB y el resto suma ≈ 0,75 GB. Hay dos opciones para reducirla en una fase posterior: convertir YAMNet y el modelo a ONNX o TFLite, que eliminaría TensorFlow, o calcular el embedding en el dispositivo del borde.
 
 ### Limitaciones
 
 - **Solo se analizan los primeros 5 s** del audio, después de recortar el silencio. Lo que viene después no se escucha. Una ventana deslizante es una mejora pendiente.
 - **Clases fijas:** el modelo solo conoce las 50 clases de ESC-50. Un sonido de otra clase recibe igual la clase más parecida.
 - **Datos de laboratorio:** los resultados con ESC-50 pueden ser mejores que con audio real del hogar (micrófono, distancia, ruido). Falta probar con grabaciones reales.
-- **Alertas sin envío:** el servicio calcula la alerta, pero no la envía a dispositivos (decisión D5).
+- **Alertas sin envío:** el servicio calcula la alerta, pero no la envía a dispositivos (fuera del alcance actual).
 - **Uso no comercial:** licencia CC BY-NC de ESC-50.
 
 ## Fuentes
 
 - [Precios de Amazon EC2 bajo demanda](https://aws.amazon.com/ec2/pricing/on-demand/) y [Amazon EC2 T3](https://aws.amazon.com/ec2/instance-types/t3/); referencias de terceros para `t3.medium`: [Holori](https://calculator.holori.com/aws/ec2/t3.medium) y [DoIT](https://www.doit.com/compute/spot/us-east-1/t3.medium).
 - [Precios de Google Cloud Run](https://cloud.google.com/run/pricing).
-- Diseño: `DesignDocs/Phase_4_Deployment/02_Tech_Spec.md` y planes `DesignDocs/Phase_4_Deployment/plans/`.
+- Diseño del código: `src/care_sound_monitor/inference/README.md` y `src/care_sound_monitor/api/README.md`.

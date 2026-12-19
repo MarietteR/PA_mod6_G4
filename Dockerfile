@@ -1,4 +1,4 @@
-# Care Sound Monitor API: the Phase 3 champion behind POST /predict (Phase 4, plan 2).
+# Care Sound Monitor API: the Phase 3 champion behind POST /predict (see src/care_sound_monitor/api/README.md).
 #   python scripts/inference/main.py export          # 1. write models/serving/
 #   docker build -t care-sound-monitor:<version> .   # 2. <version> = registry_version in serving_config.json
 #   docker run --rm -p 8000:8000 care-sound-monitor:<version>

@@ -42,7 +42,7 @@ N_CLASSES = config.N_CLASSES
 
 @dataclass(frozen=True)
 class Settings:
-    """Runtime values, from the environment variables (spec section 7.5)."""
+    """Runtime values, from the ``CSM_*`` environment variables (table in ``README.md``)."""
 
     bundle_dir: Path = config.PROJECT_ROOT / "models" / "serving"
     top_k: int = 5
@@ -68,7 +68,12 @@ def _media_type(request: Request) -> str:
 
 
 async def _read_audio(request: Request, max_bytes: int) -> tuple[bytes, str | None]:
-    """The audio bytes and the file name of a multipart or JSON request (plan 2, Q2 and Q3)."""
+    """The audio bytes and the file name of a multipart or JSON request.
+
+    One route reads both formats from ``Content-Type``: FastAPI cannot have two routes with the same
+    method and path. The size check uses ``Content-Length`` first, then the bytes read, because a
+    client can send a body without ``Content-Length``.
+    """
     media = _media_type(request)
     if media not in (MULTIPART, JSON):
         raise HTTPException(415, f"Use {MULTIPART} (field 'file') or {JSON} (field 'audio_base64'), "
@@ -144,7 +149,7 @@ def create_app(predictor: SoundPredictor | None = None, settings: Settings | Non
         k = top_k or settings.top_k
         try:
             audio, name = await _read_audio(request, settings.max_bytes)
-            # The prediction is CPU work: run it in the thread pool, so other requests go on (Q1).
+            # The prediction is CPU work: run it in the thread pool, so other requests go on.
             result = await run_in_threadpool(model.predict, audio, top_k=k, name=name)
         except AudioError as e:
             status = 400 if e.kind == "decode" else 422
@@ -154,7 +159,7 @@ def create_app(predictor: SoundPredictor | None = None, settings: Settings | Non
             log.info("request=%s status=%d reason=%s", request_id, e.status_code, e.detail)
             raise
         ms = round(1000 * (time.perf_counter() - start))
-        # One line for each request. Never the audio: home audio is private (rule R5).
+        # One line for each request. Never the audio: home audio is private data.
         log.info("request=%s status=200 top_k=%d label=%s probability=%.3f alert=%s processing_ms=%d "
                  "model=%s/%s", request_id, k, result.label, result.probability, result.alert, ms,
                  result.model["name"], result.model["version"])

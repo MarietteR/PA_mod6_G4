@@ -27,7 +27,7 @@ def experiment_of(model_name: str) -> str:
     return {"M1": "esc50-cnn", "M2": "esc50-yamnet", "M3": "esc50-yamnet"}.get(model_name, "esc50-baseline")
 
 
-#: Commit of the code when Git is not available, e.g. a Colab archive without ``.git`` (Phase 3.1).
+#: Commit of the code when Git is not available, e.g. a Colab archive without ``.git``.
 GIT_COMMIT_ENV: str = "CSM_GIT_COMMIT"
 
 

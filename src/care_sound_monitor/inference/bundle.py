@@ -32,7 +32,8 @@ LABELS_FILE = "labels.json"
 SETTINGS_FILE = "serving_config.json"
 YAMNET_DIR = "yamnet"
 MODEL_FILES = {"sklearn": "model.joblib", "keras": "model.keras"}
-#: Champions that the export accepts (decision D2): both use the F4 feature.
+#: Champions that the export accepts: both use the F4 feature (2048 YAMNet values). M1 needs a log-mel
+#: image and its own normalization, which the serving code does not make.
 SUPPORTED_MODELS: tuple[str, ...] = ("M2", "M3")
 #: The library that must have the same version in training and in production, for each model type.
 MODEL_LIBRARY = {"sklearn": "scikit-learn", "keras": "keras"}
@@ -117,7 +118,7 @@ def export_bundle(out_dir: Path, params: dict, class_names: list[str],
     model, kind, origin = _champion()
     if origin["model_name"] not in SUPPORTED_MODELS or origin["feature"] != "F4":
         raise BundleError(f"The champion is {origin['model_name']} (feature {origin['feature']}). "
-                          f"The export accepts {', '.join(SUPPORTED_MODELS)} only (F4 input, decision D2).")
+                          f"The export accepts {', '.join(SUPPORTED_MODELS)} only (models with the F4 input).")
 
     tmp = out_dir.parent / f".{out_dir.name}.tmp"
     shutil.rmtree(tmp, ignore_errors=True)

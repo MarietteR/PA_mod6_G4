@@ -9,8 +9,8 @@ Modelo final del proyecto: **M3**, registrado en MLflow como `esc50-classifier@c
 - **Validación cruzada (5 folds):** F1 macro 0,852 ± 0,019.
 - **Ganancia sobre la línea base B1:** +0,435 de F1 macro [0,413; 0,463].
 - **Clase urgente:** detecta 36 de 40 vidrios rotos (recall 0,900) con 3 falsas alarmas en 1.951 clips de otras clases.
-- **Metas propuestas:** cumple D1 (F1 macro ≥ 0,75) y D2 (recall de `glass_breaking` ≥ 0,85). Son metas **propuestas** por el equipo técnico y aún no confirmadas en el acta.
-- **Desviaciones:** hay dos desviaciones del plan que no cambian al ganador:
+- **Metas propuestas:** cumple las dos metas propuestas: F1 macro ≥ 0,75 y recall de `glass_breaking` ≥ 0,85. Son **propuestas** del equipo técnico y aún no confirmadas en el acta.
+- **Desviaciones:** hay dos desviaciones del procedimiento previsto que no cambian al ganador:
   - una de las corridas finales: SpecAugment en M1;
   - una del entorno de ejecución: Google Colab.
 
@@ -207,7 +207,7 @@ Los errores se concentran en tres tipos de sonido:
 
 | Punto | Detalle |
 | --- | --- |
-| **SpecAugment en M1 (desviación)** | El experimento E3.3 recomienda `augment: false`: F1 macro de 0,702 sin SpecAugment frente a 0,674 con él (diferencia de 0,028, mayor que el ruido de 0,02). **Las corridas finales usaron `augment: true`**, porque la Parte A del notebook se ejecutó después del entrenamiento y la evaluación. Solo afecta a M1, que queda 0,26 por debajo de M3 en la prueba; el ganador no cambia. No se repitió el entrenamiento porque el fold 5 ya se había usado (decisión D3.1). |
+| **SpecAugment en M1 (desviación)** | El experimento E3.3 recomienda `augment: false`: F1 macro de 0,702 sin SpecAugment frente a 0,674 con él (diferencia de 0,028, mayor que el ruido de 0,02). **Las corridas finales usaron `augment: true`**, porque la Parte A del notebook se ejecutó después del entrenamiento y la evaluación. Solo afecta a M1, que queda 0,26 por debajo de M3 en la prueba; el ganador no cambia. No se repitió el entrenamiento porque el fold 5 ya se había usado. |
 | **Entorno de ejecución (desviación)** | El entrenamiento y la evaluación se hicieron en Google Colab (GPU T4) con Python 3.13, scikit-learn 1.6.1 y Keras 3.15.1. El proyecto fija Python 3.11-3.12, scikit-learn 1.9.1 y Keras 3.16.0 (`poetry.lock`). El campeón, cargado en el entorno fijado, da las mismas 397 clases en el fold 5. |
 | Versión del código | MLflow muestra `git_commit: unknown`, porque el código se envió a Colab sin `.git`. El código usado es el del commit `b1bc09e` (fusión de la fase 4). |
 | Datos | Colab generó de nuevo los datos v2 y las características, con diferencias mínimas de redondeo (cambian las sumas de verificación de F2 y F4). Las predicciones del campeón no cambian con las características locales. |
@@ -227,7 +227,7 @@ Los errores se concentran en tres tipos de sonido:
    - enviar el commit (`CSM_GIT_COMMIT`);
    - ejecutar la Parte A antes del entrenamiento.
 
-   Ver la guía de Colab.
+   El procedimiento está en `scripts/training/README.md`.
 
 ## Referencias
 
@@ -235,4 +235,4 @@ Los errores se concentran en tres tipos de sonido:
 - YAMNet, modelo preentrenado de clasificación de audio (TensorFlow Hub / Kaggle Models).
 - Pedregosa, F. et al. (2011). *Scikit-learn: Machine Learning in Python*. JMLR 12.
 - Acta del proyecto: `docs/business_understanding/project_charter.md`; reporte del modelo base: `docs/modeling/baseline_models.md`.
-- Diseño: `DesignDocs/Phase_3_Modeling/02_Tech_Spec.md`; verificación de la corrida en Colab: `DesignDocs/Phase_3.1_Modeling_and_training_finish/01_phase3_verification.md`; guía: `DesignDocs/Phase_4_1_Refinement/Colab-CLI-Poetry-Notebooks-Guide.md`.
+- Procedimiento de entrenamiento y evaluación, también en Google Colab: `scripts/training/README.md`; registro de la corrida en Colab: `reports/colab_session_log.md`.

@@ -1,12 +1,12 @@
 # Reporte del Modelo Baseline
 
-Este documento presenta el modelo base (B1) del proyecto y lo compara con los demás modelos de la fase 3. Todas las cifras vienen de `reports/modeling/metrics.json` y `reports/modeling/validation_results.json` (corrida final en Google Colab, 19 de diciembre de 2026). El diseño está en `DesignDocs/Phase_3_Modeling/02_Tech_Spec.md`.
+Este documento presenta el modelo base (B1) del proyecto y lo compara con los demás modelos de la fase 3. Todas las cifras vienen de `reports/modeling/metrics.json` y `reports/modeling/validation_results.json` (corrida final en Google Colab, 19 de diciembre de 2026). El procedimiento está en `scripts/training/README.md`.
 
 ## Descripción del modelo
 
 **B1** es una regresión logística (`C = 1,0`, `max_iter = 3000`) sobre las 40 estadísticas MFCC de cada clip, con escalado previo. Tiene 2.050 parámetros entrenados y entrena en 0,80 s por fold.
 
-Se eligió como línea base porque es simple, rápido, reproducible y es el punto de partida de la guía del proyecto. Cualquier modelo posterior debe superarlo de forma clara para justificar su costo.
+Se eligió como línea base porque es simple, rápido, reproducible y es el punto de partida habitual en ESC-50 (características MFCC con un clasificador simple). Cualquier modelo posterior debe superarlo de forma clara para justificar su costo.
 
 Para leer los resultados hay otras dos referencias:
 
@@ -149,4 +149,4 @@ Se usan **1.991 clips**: se excluyen 9 cuyas grabaciones de origen (`src_file`) 
 - Piczak, K. J. (2015). *ESC: Dataset for Environmental Sound Classification*. ACM Multimedia. https://github.com/karolpiczak/ESC-50 (licencia CC BY-NC 3.0).
 - YAMNet, modelo preentrenado de clasificación de audio (TensorFlow Hub / Kaggle Models).
 - Pedregosa, F. et al. (2011). *Scikit-learn: Machine Learning in Python*. JMLR 12.
-- Diseño y planes de la fase 3: `DesignDocs/Phase_3_Modeling/`; experimentos: `scripts/feature_extraction/feature_experiments.ipynb`, `scripts/modeling/modeling_experiments.ipynb`, `scripts/training/training_validation_experiments.ipynb`.
+- Experimentos de la fase 3: `scripts/feature_extraction/feature_experiments.ipynb`, `scripts/modeling/modeling_experiments.ipynb`, `scripts/training/training_validation_experiments.ipynb`.
