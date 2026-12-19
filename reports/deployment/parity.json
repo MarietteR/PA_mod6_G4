@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-19T04:26:54+00:00",
+  "checked_at": "2026-12-19T05:25:58+00:00",
   "model": "M3",
   "registry_version": "1",
   "clips": 397,
@@ -8,6 +8,6 @@
   "min_agreement": 0.995,
   "passed": true,
   "probabilities_compared": false,
-  "seconds_per_clip": 0.0326,
+  "seconds_per_clip": 0.0156,
   "mismatches": []
 }
