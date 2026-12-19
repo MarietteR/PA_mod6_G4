@@ -28,24 +28,10 @@ Servicio web que recibe un clip de audio y devuelve el nombre del sonido, su gru
   - **Licencia:** ESC-50 es CC BY-NC. El servicio solo puede tener un uso no comercial.
 - **Diagrama de arquitectura:** puertos y adaptadores (arquitectura hexagonal). El núcleo de inferencia no conoce HTTP, y la API no conoce TensorFlow.
 
-  ```mermaid
-  flowchart LR
-      CLIENT["Cliente<br/>(terminal, UI, curl)"]
-      subgraph DOCKER["Contenedor care-sound-monitor:&lt;versión&gt;"]
-          subgraph API["API (care_sound_monitor.api)"]
-              HTTP["Adaptador de entrada<br/>app.py (FastAPI)<br/>archivo o base64 → bytes"]
-              PORT{{"Puerto<br/>SoundPredictor"}}
-          end
-          subgraph CORE["Inferencia (care_sound_monitor.inference)"]
-              PRED["Predictor<br/>bytes → onda → limpieza → YAMNet → M3"]
-              BUNDLE[("models/serving/<br/>modelo, YAMNet, etiquetas, configuración")]
-          end
-      end
-      MLFLOW[("Registro MLflow<br/>esc50-classifier@champion")]
-      CLIENT -->|"POST /predict"| HTTP --> PORT
-      PORT -. "implementado por" .-> PRED --> BUNDLE
-      MLFLOW -->|"scripts/inference/main.py export<br/>(entorno de entrenamiento)"| BUNDLE
-  ```
+  <!-- Imagen generada desde images/architecture.mmd (Mermaid): mmdc -i docs/deployment/images/architecture.mmd -o docs/deployment/images/architecture.png -b white --size 5000 -->
+  ![Arquitectura del servicio: el cliente envía POST /predict al adaptador FastAPI; el puerto SoundPredictor lo implementa el Predictor, que lee el paquete models/serving/; el paquete se exporta antes del despliegue desde el registro MLflow](images/architecture.png)
+
+  <sub>**Leyenda:** línea gruesa = solicitud del cliente · línea continua = llamada en ejecución · punteada naranja = el núcleo implementa el puerto · punteada morada = exportación previa, en el entorno de entrenamiento (no ocurre en producción).</sub>
 
   **Fuera del alcance actual:** la exportación a ONNX, `POST /feedback`, la base de datos de producción y las notificaciones a dispositivos. Con puertos y adaptadores, se pueden agregar sin cambiar el núcleo de inferencia. El contrato de interfaz es el esquema OpenAPI (`/docs`, `/openapi.json`).
 
