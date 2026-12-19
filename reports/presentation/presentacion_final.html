@@ -102,10 +102,10 @@ aside{display:none}
       <h3>Las 50 clases de sonido, según su uso</h3>
       <svg id="groups" width="820" height="60" role="img" aria-label="Clases por grupo: urgente 1, salud 4, actividad 16, ambiente 29"></svg>
       <table><tr><th>Grupo</th><th class="n">Clases</th><th style="padding-left:30px">Uso en el sistema</th></tr>
-      <tr><td><span class="sw" style="background:#f47230"></span><b>Urgente</b></td><td class="n">1</td><td style="padding-left:30px">Vidrio roto: aviso inmediato</td></tr>
-      <tr><td><span class="sw" style="background:#257de0"></span><b>Salud</b></td><td class="n">4</td><td style="padding-left:30px">Tos, estornudo, respiración y ronquido: conteo y tendencia</td></tr>
-      <tr><td><span class="sw" style="background:#84b9f3"></span><b>Actividad</b></td><td class="n">16</td><td style="padding-left:30px">Pasos, puertas, agua: señales de rutina</td></tr>
-      <tr><td><span class="sw" style="background:#cbd5e1"></span><b>Ambiente</b></td><td class="n">29</td><td style="padding-left:30px">Animales, clima, tráfico: se descartan</td></tr></table>
+      <tr><td style="white-space:nowrap"><span class="sw" style="background:#f47230"></span><b>Urgente</b></td><td class="n">1</td><td style="padding-left:30px">Vidrio roto: aviso inmediato</td></tr>
+      <tr><td style="white-space:nowrap"><span class="sw" style="background:#257de0"></span><b>Salud</b></td><td class="n">4</td><td style="padding-left:30px">Tos, estornudo, respiración y ronquido: conteo y tendencia</td></tr>
+      <tr><td style="white-space:nowrap"><span class="sw" style="background:#84b9f3"></span><b>Actividad</b></td><td class="n">16</td><td style="padding-left:30px">Pasos, puertas, agua: señales de rutina</td></tr>
+      <tr><td style="white-space:nowrap"><span class="sw" style="background:#cbd5e1"></span><b>Ambiente</b></td><td class="n">29</td><td style="padding-left:30px">Animales, clima, tráfico: se descartan</td></tr></table>
     </div>
   </div>
   <aside>Explique los dos errores antes de mostrar cualquier métrica. Esos dos errores definen cómo medimos el modelo. Aclare que hoy solo el grupo urgente genera una alerta. El conteo de salud y la señal de rutina son usos previstos en el acta; todavía no están construidos.</aside>
@@ -177,12 +177,12 @@ aside{display:none}
       <div><h3>Clips con relleno, por grupo</h3><svg id="pad" width="560" height="190" role="img" aria-label="Urgente 87,5 por ciento, salud 45, actividad 25, ambiente 11,6"></svg></div>
       <div><h3>Aciertos de un modelo que no oye el sonido</h3>
       <table><tr><th>Solo ve</th><th class="n">Antes</th><th class="n">Después</th></tr>
-      <tr><td>Posición del relleno</td><td class="n">3,7 %</td><td class="n"><b>2,3 %</b></td></tr>
-      <tr><td>7 medidas básicas</td><td class="n">24,8 %</td><td class="n"><b>20,4 %</b></td></tr></table>
-      <p class="small mut" style="margin-top:10px">El azar es 2 %. El 20,4 % restante incluye propiedades reales del sonido, como su duración.</p></div>
+      <tr><td>Posición del relleno</td><td class="n">3,7&nbsp;%</td><td class="n"><b>2,3&nbsp;%</b></td></tr>
+      <tr><td>7 medidas básicas</td><td class="n">24,8&nbsp;%</td><td class="n"><b>20,4&nbsp;%</b></td></tr></table>
+      <p class="small mut" style="margin-top:10px">El azar es 2&nbsp;%. El 20,4&nbsp;% restante incluye propiedades reales del sonido, como su duración.</p></div>
     </div>
   </div>
-  <aside>Este es el hallazgo más importante de la fase 2. Entrenamos un random forest solo con medidas que no describen el contenido del sonido. Acertó 24,8 %, doce veces el azar. Después de la limpieza, la posición del relleno queda casi en el nivel del azar. No eliminamos todo: el ancho de banda todavía depende de la clase y lo declaramos como limitación.</aside>
+  <aside>Este es el hallazgo más importante de la fase 2. Entrenamos un random forest solo con medidas que no describen el contenido del sonido. Acertó 24,8&nbsp;%, doce veces el azar. Después de la limpieza, la posición del relleno queda casi en el nivel del azar. No eliminamos todo: el ancho de banda todavía depende de la clase y lo declaramos como limitación.</aside>
 </section>
 
 <section class="slide">
@@ -213,9 +213,9 @@ aside{display:none}
       <div><b>Limpieza</b><span>16 kHz, nivel fijo, sin ceros</span></div>
       <div class="hi"><b>YAMNet</b><span>10 cuadros × 1.024 valores</span></div>
       <div><b>Media y máximo</b><span>2.048 valores, sin cuadros mudos</span></div>
-      <div><b>Escalado y PCA</b><span>256 valores; conserva 97,5 % de la varianza</span></div>
+      <div><b>Escalado y PCA</b><span>256 valores; conserva 97,5&nbsp;% de la varianza</span></div>
       <div class="hi"><b>Regresión logística</b><span>C = 0,01; 50 probabilidades</span></div>
-      <div class="al"><b>Regla de alerta</b><span>Grupo urgente y probabilidad ≥ 0,5</span></div>
+      <div class="al"><b>Regla de alerta</b><span>Grupo urgente y probabilidad ≥&nbsp;0,5</span></div>
     </div>
     <div><h3>Los tres candidatos</h3>
     <table><tr><th>Modelo</th><th>Idea</th><th class="n">Parámetros entrenados</th><th class="n">Entrenamiento por fold</th><th style="padding-left:40px">Qué prueba</th></tr>
@@ -252,13 +252,13 @@ aside{display:none}
   <div class="body c32">
     <svg id="cmp" width="850" height="540" role="img" aria-label="Comparación de F1 macro de ocho modelos"></svg>
     <div class="col">
-      <div><h3>Frente a la línea base (B1)</h3><p>Ganancia de 0,435 en los 5 folds. Intervalo del 95 %: 0,413 a 0,463. Es una mejora clara.</p></div>
-      <div><h3>Frente a M2</h3><p>Ventaja de 0,010. Intervalo del 95 %: −0,002 a 0,023. Incluye el cero: <b>no es una diferencia significativa</b>.</p></div>
+      <div><h3>Frente a la línea base (B1)</h3><p>Ganancia de 0,435 en los 5 folds. Intervalo del 95&nbsp;%: 0,413 a 0,463. Es una mejora clara.</p></div>
+      <div><h3>Frente a M2</h3><p>Ventaja de 0,010. Intervalo del 95&nbsp;%: −0,002 a 0,023. Incluye el cero: <b>no es una diferencia significativa</b>.</p></div>
       <div class="panel"><h3>Por qué M3</h3><p>Cumple la regla que fijamos antes de la prueba y entrena 21 veces menos parámetros que M2.</p></div>
       <p class="small mut">Los 5 folds pueden ser un poco optimistas: el fold 4 también sirvió para elegir parámetros.</p>
     </div>
   </div>
-  <aside>La ganancia usa bootstrap pareado: 1.000 muestras que toman grabaciones completas. Si alguien pregunta por M2: es un empate estadístico, y M2 tuvo cero falsas alarmas de vidrio. Es una alternativa válida. La referencia publicada de ESC-50 con MFCC y random forest es 44,3 % de exactitud; nuestra réplica obtiene 44,8 % en la prueba.</aside>
+  <aside>La ganancia usa bootstrap pareado: 1.000 muestras que toman grabaciones completas. Si alguien pregunta por M2: es un empate estadístico, y M2 tuvo cero falsas alarmas de vidrio. Es una alternativa válida. La referencia publicada de ESC-50 con MFCC y random forest es 44,3&nbsp;% de exactitud; nuestra réplica obtiene 44,8&nbsp;% en la prueba.</aside>
 </section>
 
 <section class="slide">
@@ -272,7 +272,7 @@ aside{display:none}
       <tr><td>B1, línea base</td><td class="n">33 de 40</td><td class="n">25</td></tr>
       <tr><td>M2</td><td class="n">36 de 40</td><td class="n">0</td></tr>
       <tr class="win"><td>M3</td><td class="n">36 de 40</td><td class="n">3</td></tr></table>
-      <p class="small mut">Detección de M3: 0,900. Con solo 40 clips, el intervalo del 95 % es amplio: 0,769 a 0,960.</p>
+      <p class="small mut">Detección de M3: 0,900. Con solo 40 clips, el intervalo del 95&nbsp;% es amplio: 0,769 a 0,960.</p>
     </div>
     <div class="col">
       <h3 style="margin:0">Las 8 clases con menor F1</h3>
@@ -294,7 +294,7 @@ aside{display:none}
       <div><h3>Qué guarda Git</h3><p>Código, parámetros, documentos, reportes y figuras. También los punteros de DVC. No guarda audio ni modelos.</p><p class="small mut" style="margin-top:12px">Pendiente: agregar la carpeta de pruebas y crear el tag de la fase 4.</p></div>
     </div>
   </div>
-  <aside>Si el público conoce Gitflow: este flujo se parece más a GitHub Flow, con tags por fase. Las ramas usan el nombre de la persona y la fase. Las 229 pruebas automáticas pasan en el equipo local, pero la carpeta tests aún no está en Git. No hay integración continua configurada.</aside>
+  <aside>Si el público conoce Gitflow: este flujo se parece más a GitHub Flow, con tags por fase. Las ramas usan el nombre de la persona y la fase. Las 229 pruebas automáticas pasan en el equipo local, pero la carpeta tests aún no está en Git. No hay integración continua configurada. Las cifras corresponden al commit 4a53453.</aside>
 </section>
 
 <section class="slide">
@@ -361,7 +361,7 @@ aside{display:none}
       <tr><td>Respuesta, mediana de 50 solicitudes</td><td class="n">41 ms</td><td class="n">sin meta</td><td style="padding-left:34px">Informativo</td></tr>
       <tr><td>Respuesta, percentil 95</td><td class="n">58 ms</td><td class="n">&lt; 500 ms</td><td style="padding-left:34px">✓ Cumple</td></tr>
       <tr><td>Arranque hasta estar listo</td><td class="n">3,9 s</td><td class="n">&lt; 30 s</td><td style="padding-left:34px">✓ Cumple</td></tr>
-      <tr><td>Igualdad con la evaluación</td><td class="n">100 %</td><td class="n">≥ 99,5 %</td><td style="padding-left:34px">✓ Cumple</td></tr>
+      <tr><td>Igualdad con la evaluación</td><td class="n">100&nbsp;%</td><td class="n">≥ 99,5&nbsp;%</td><td style="padding-left:34px">✓ Cumple</td></tr>
       <tr><td>Memoria</td><td class="n">493 MiB</td><td class="n">sin meta</td><td style="padding-left:34px">Informativo</td></tr>
       <tr><td><b>Tamaño de la imagen</b></td><td class="n"><b>2,79 GB</b></td><td class="n">&lt; 2 GB</td><td style="padding-left:34px"><b>✗ No cumple</b></td></tr></table>
       <p class="small mut">TensorFlow ocupa 2,04 GB de la imagen. Una opción futura es convertir el modelo a ONNX o TFLite.</p>
