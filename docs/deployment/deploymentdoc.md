@@ -1,19 +1,19 @@
 # Despliegue de modelos
 
-Servicio web que recibe un clip de audio y devuelve el nombre del sonido, su grupo de uso y su estado de alerta, como pide el acta del proyecto (sección «Despliegue»). Diseño: `DesignDocs/Phase_4_Deployment/02_Tech_Spec.md`.
+Servicio web que recibe un clip de audio y devuelve el nombre del sonido, su grupo de uso y su estado de alerta, como pide el acta del proyecto (sección «Despliegue»). El diseño del código está en `src/care_sound_monitor/inference/README.md` (núcleo de inferencia) y `src/care_sound_monitor/api/README.md` (API).
 
-> **Estado (18 de diciembre de 2026).** El código, las pruebas y la imagen Docker están listos y verificados. Las mediciones de este documento usan un **paquete provisional**: un M3 con los parámetros de la fase 3, entrenado con los folds 1-3 y registrado en un MLflow temporal. Cuando la fase 3 registre el campeón, hay que repetir tres pasos: `export`, `check` y `--benchmark` (sección «Mantenimiento», procedimiento 1). Las cifras marcadas con † vienen del paquete provisional.
+> **Estado (19 de diciembre de 2026).** El servicio usa el campeón de la fase 3 (M3, versión 1 del registro). El paquete se exportó en el entorno bloqueado de Poetry y coincide con las predicciones de la fase 3 en los 397 clips del fold 5. Las cifras de este documento se midieron con ese modelo.
 
 ## Infraestructura
 
-- **Nombre del modelo:** `esc50-classifier`, alias `champion`, en el registro de MLflow (`mlruns.db`). Modelo esperado: **M3**, es decir, embeddings YAMNet (media y máximo, 2048 valores), escalado, PCA a 256 y regresión logística. El paquete de servicio guarda el origen exacto del modelo en `models/serving/serving_config.json`: `model_name`, `registry_version`, `run_id`, `git_commit` y `data_version`. La etiqueta de la imagen Docker es la versión del registro.
-- **Plataforma de despliegue:** contenedor Docker. La referencia es un computador de la red local, por ejemplo el del hogar o el del cuidador (decisión D3). Así el audio no sale de la casa y no hay costo de nube. La misma imagen funciona en una VM en la nube o en un servicio de contenedores sin servidor (ver «Costos»).
+- **Nombre del modelo:** `esc50-classifier`, alias `champion`, en el registro de MLflow (`mlruns.db`). Modelo: **M3**, versión **1** del registro (run `80af3fdaae584a25a4d98254f1bb4f4f`), es decir, embeddings YAMNet (media y máximo, 2048 valores), escalado, PCA a 256 y regresión logística. El paquete de servicio guarda el origen exacto del modelo en `models/serving/serving_config.json`: `model_name`, `registry_version`, `run_id`, `git_commit` y `data_version`. La etiqueta de la imagen Docker es la versión del registro (`care-sound-monitor:1`). El modelo se entrenó en Google Colab con el código del commit `b1bc09e`; MLflow y el paquete muestran `git_commit: unknown` porque el archivo enviado a Colab no incluía `.git` (ver `docs/modeling/model_report.md`).
+- **Plataforma de despliegue:** contenedor Docker. La referencia es un computador de la red local, por ejemplo el del hogar o el del cuidador. Así el audio no sale de la casa y no hay costo de nube. La misma imagen funciona en una VM en la nube o en un servicio de contenedores sin servidor (ver «Costos»).
 - **Requisitos técnicos:**
 
   | Recurso | Valor | Nota |
   | --- | --- | --- |
   | CPU | 2 vCPU (x86-64 o ARM64) | No necesita GPU |
-  | RAM | 1 GB por proceso (2 GB recomendados) | Medido: 490 MiB por contenedor † |
+  | RAM | 1 GB por proceso (2 GB recomendados) | Medido: 493 MiB por contenedor |
   | Disco | 3 GB | Imagen de 2,79 GB; TensorFlow ocupa 2,04 GB |
   | Software | Docker 24 o más reciente | Sin Docker: Python 3.12 y Poetry |
   | Paquetes de la imagen | `requirements-serving.txt` | Mismas versiones que `poetry.lock`: TensorFlow 2.22.0, Keras 3.16.0, scikit-learn 1.9.1, FastAPI 0.168.3, Uvicorn 0.58.0 |
@@ -28,26 +28,12 @@ Servicio web que recibe un clip de audio y devuelve el nombre del sonido, su gru
   - **Licencia:** ESC-50 es CC BY-NC. El servicio solo puede tener un uso no comercial.
 - **Diagrama de arquitectura:** puertos y adaptadores (arquitectura hexagonal). El núcleo de inferencia no conoce HTTP, y la API no conoce TensorFlow.
 
-  ```mermaid
-  flowchart LR
-      CLIENT["Cliente<br/>(terminal, UI, curl)"]
-      subgraph DOCKER["Contenedor care-sound-monitor:&lt;versión&gt;"]
-          subgraph API["API (care_sound_monitor.api)"]
-              HTTP["Adaptador de entrada<br/>app.py (FastAPI)<br/>archivo o base64 → bytes"]
-              PORT{{"Puerto<br/>SoundPredictor"}}
-          end
-          subgraph CORE["Inferencia (care_sound_monitor.inference)"]
-              PRED["Predictor<br/>bytes → onda → limpieza → YAMNet → M3"]
-              BUNDLE[("models/serving/<br/>modelo, YAMNet, etiquetas, configuración")]
-          end
-      end
-      MLFLOW[("Registro MLflow<br/>esc50-classifier@champion")]
-      CLIENT -->|"POST /predict"| HTTP --> PORT
-      PORT -. "implementado por" .-> PRED --> BUNDLE
-      MLFLOW -->|"scripts/inference/main.py export<br/>(entorno de entrenamiento)"| BUNDLE
-  ```
+  <!-- Imagen generada desde images/architecture.mmd (Mermaid): mmdc -i docs/deployment/images/architecture.mmd -o docs/deployment/images/architecture.png -b white --size 5000 -->
+  ![Arquitectura del servicio: el cliente envía POST /predict al adaptador FastAPI; el puerto SoundPredictor lo implementa el Predictor, que lee el paquete models/serving/; el paquete se exporta antes del despliegue desde el registro MLflow](images/architecture.png)
 
-  Relación con el ADR-0001: el paquete es el `artifact`, `POST /predict` es `Predict` y `Predictor.predict()` es `Process`. El contrato de interfaz es el esquema OpenAPI (`/docs`, `/openapi.json`). Quedan para una fase posterior: ONNX, `POST /feedback`, la base de datos de producción y las notificaciones (decisión D5).
+  <sub>**Leyenda:** línea gruesa = solicitud del cliente · línea continua = llamada en ejecución · punteada naranja = el núcleo implementa el puerto · punteada morada = exportación previa, en el entorno de entrenamiento (no ocurre en producción).</sub>
+
+  **Fuera del alcance actual:** la exportación a ONNX, `POST /feedback`, la base de datos de producción y las notificaciones a dispositivos. Con puertos y adaptadores, se pueden agregar sin cambiar el núcleo de inferencia. El contrato de interfaz es el esquema OpenAPI (`/docs`, `/openapi.json`).
 
 ### Costos
 
@@ -57,7 +43,7 @@ Los precios se revisaron el 18 de diciembre de 2026 en las páginas de precios d
 | --- | --- | --- | --- |
 | **Computador local o servidor del hogar (referencia)** | Un equipo existente, 2 vCPU, 2 GB de RAM | 0 (solo electricidad) | El audio no sale de la casa. Sin escalado automático. |
 | VM en la nube: AWS EC2 `t3.medium` (2 vCPU, 4 GiB), us-east-1, Linux, bajo demanda | 1 VM encendida todo el mes (730 h × 0,0416 USD/h) | ≈ 30, más el disco (≈ 1-2) | Simple y con costo fijo. Hay que administrar el sistema operativo. Con un plan de ahorro de 1 año, ≈ 22. |
-| Contenedores sin servidor: Google Cloud Run (1 vCPU, 2 GiB, mínimo 0 instancias) | Pago por uso: 0,000024 USD por vCPU-s y 0,0000025 USD por GiB-s; 0,40 USD por millón de solicitudes | ≈ 0 para una demostración (cabe en la capa gratuita) | Sin servidor que administrar. El arranque en frío tarda unos segundos porque TensorFlow debe cargar (3,6 s medidos en local †). |
+| Contenedores sin servidor: Google Cloud Run (1 vCPU, 2 GiB, mínimo 0 instancias) | Pago por uso: 0,000024 USD por vCPU-s y 0,0000025 USD por GiB-s; 0,40 USD por millón de solicitudes | ≈ 0 para una demostración (cabe en la capa gratuita) | Sin servidor que administrar. El arranque en frío tarda unos segundos porque TensorFlow debe cargar (3,9 s medidos en Docker local). |
 | Cloud Run con 1 instancia siempre activa | 1 vCPU y 2 GiB durante 730 h | ≈ 75 o menos (la tarifa de instancia inactiva es menor) | Sin arranque en frío. |
 
 Otros costos: el registro de imágenes (≈ 0,10 USD por GB al mes, es decir ≈ 0,30 USD para esta imagen) y la transferencia de datos (un clip WAV de 5 s pesa ≈ 0,44 MB).
@@ -148,7 +134,7 @@ Otros costos: el registro de imágenes (≈ 0,10 USD por GB al mes, es decir ≈
        -d "{\"audio_base64\": \"$(base64 -i 5-221528-A-39.wav)\", \"filename\": \"5-221528-A-39.wav\"}"
   ```
 
-  Respuesta (200), con el paquete provisional †:
+  Respuesta (200) del contenedor `care-sound-monitor:1`:
 
   ```json
   {
@@ -157,7 +143,7 @@ Otros costos: el registro de imágenes (≈ 0,10 USD por GB al mes, es decir ≈
     "top_k": [{"class_id": 39, "label": "glass_breaking", "probability": 0.958},
               {"class_id": 34, "label": "can_opening", "probability": 0.009},
               {"class_id": 12, "label": "crackling_fire", "probability": 0.006}],
-    "audio_seconds": 5.0, "model": {"name": "M3", "version": "1"}, "processing_ms": 13
+    "audio_seconds": 5.0, "model": {"name": "M3", "version": "1"}, "processing_ms": 57
   }
   ```
 
@@ -203,26 +189,26 @@ Otros costos: el registro de imágenes (≈ 0,10 USD por GB al mes, es decir ≈
 | Medida | Valor | Fuente |
 | --- | --- | --- |
 | Paridad de características: YAMNet del servicio frente a `data/features/yamnet_meanmax.npy` (40 clips del fold 5) | Idénticas (diferencia máxima 0,0) | Plan 1, estado |
-| Paridad de predicciones con `cv_predictions.csv` (397 clips del fold 5) | **Pendiente**: requiere el campeón de la fase 3 | `scripts/inference/main.py check` → `reports/deployment/parity.json` |
-| Arranque del contenedor hasta `GET /health` = 200 | 3,6 s † (meta: < 30 s) | `reports/deployment/benchmark.json` |
-| Latencia de `POST /predict` con un WAV de 5 s en Docker (50 solicitudes) | Mediana 43 ms, p95 52 ms † (meta: p95 < 500 ms) | `reports/deployment/benchmark.json` |
-| Latencia sin Docker (macOS, M1 Pro) | Mediana 16,5 ms, p95 17 ms † | `reports/deployment/benchmark.json` |
-| Memoria del contenedor | 490 MiB † | `docker stats` |
+| Paridad de predicciones con `cv_predictions.csv` (397 clips del fold 5) | 397 de 397 (100 %) | `scripts/inference/main.py check` → `reports/deployment/parity.json` |
+| Arranque del contenedor hasta `GET /health` = 200 | 3,9 s (meta: < 30 s) | `reports/deployment/benchmark.json` |
+| Latencia de `POST /predict` con un WAV de 5 s en Docker (50 solicitudes) | Mediana 41 ms, p95 58 ms (meta: p95 < 500 ms) | `reports/deployment/benchmark.json` |
+| Latencia sin Docker (macOS, M1 Pro) | Mediana 16,6 ms, p95 17 ms (arranque hasta `GET /health` = 200: 10,2 s) | `reports/deployment/benchmark.json` |
+| Memoria del contenedor | 493 MiB | `docker stats` |
 | Tamaño de la imagen | 2,79 GB (meta: < 2 GB, **no cumplida**) | `docker image ls` |
 | Pruebas | 34 de inferencia y 23 de la API; las pruebas de la API no cargan TensorFlow | `poetry run pytest -q` |
 
-**La imagen no cumple la meta de 2 GB** porque TensorFlow 2.22 ocupa 2,04 GB y el resto suma ≈ 0,75 GB. Hay dos opciones para reducirla en una fase posterior: convertir YAMNet y el modelo a ONNX o TFLite (ADR-0001), que eliminaría TensorFlow, o calcular el embedding en el dispositivo del borde.
+**La imagen no cumple la meta de 2 GB** porque TensorFlow 2.22 ocupa 2,04 GB y el resto suma ≈ 0,75 GB. Hay dos opciones para reducirla en una fase posterior: convertir YAMNet y el modelo a ONNX o TFLite, que eliminaría TensorFlow, o calcular el embedding en el dispositivo del borde.
 
 ### Limitaciones
 
 - **Solo se analizan los primeros 5 s** del audio, después de recortar el silencio. Lo que viene después no se escucha. Una ventana deslizante es una mejora pendiente.
 - **Clases fijas:** el modelo solo conoce las 50 clases de ESC-50. Un sonido de otra clase recibe igual la clase más parecida.
 - **Datos de laboratorio:** los resultados con ESC-50 pueden ser mejores que con audio real del hogar (micrófono, distancia, ruido). Falta probar con grabaciones reales.
-- **Alertas sin envío:** el servicio calcula la alerta, pero no la envía a dispositivos (decisión D5).
+- **Alertas sin envío:** el servicio calcula la alerta, pero no la envía a dispositivos (fuera del alcance actual).
 - **Uso no comercial:** licencia CC BY-NC de ESC-50.
 
 ## Fuentes
 
 - [Precios de Amazon EC2 bajo demanda](https://aws.amazon.com/ec2/pricing/on-demand/) y [Amazon EC2 T3](https://aws.amazon.com/ec2/instance-types/t3/); referencias de terceros para `t3.medium`: [Holori](https://calculator.holori.com/aws/ec2/t3.medium) y [DoIT](https://www.doit.com/compute/spot/us-east-1/t3.medium).
 - [Precios de Google Cloud Run](https://cloud.google.com/run/pricing).
-- Diseño: `DesignDocs/Phase_4_Deployment/02_Tech_Spec.md` y planes `DesignDocs/Phase_4_Deployment/plans/`.
+- Diseño del código: `src/care_sound_monitor/inference/README.md` y `src/care_sound_monitor/api/README.md`.

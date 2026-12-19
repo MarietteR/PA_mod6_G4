@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import tempfile
 from collections.abc import Iterator
@@ -26,11 +27,18 @@ def experiment_of(model_name: str) -> str:
     return {"M1": "esc50-cnn", "M2": "esc50-yamnet", "M3": "esc50-yamnet"}.get(model_name, "esc50-baseline")
 
 
+#: Commit of the code when Git is not available, e.g. a Colab archive without ``.git``.
+GIT_COMMIT_ENV: str = "CSM_GIT_COMMIT"
+
+
 def _git(*args: str) -> str:
+    """Git output. Without Git, ``rev-parse HEAD`` comes from ``$CSM_GIT_COMMIT``; the rest is "unknown"."""
     try:
         return subprocess.run(["git", *args], cwd=config.PROJECT_ROOT, capture_output=True, text=True,
                               check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
+        if args == ("rev-parse", "HEAD"):
+            return os.environ.get(GIT_COMMIT_ENV, "unknown")
         return "unknown"
 
 

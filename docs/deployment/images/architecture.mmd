@@ -1,0 +1,46 @@
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "padding": 18, "nodeSpacing": 45, "rankSpacing": 60, "wrappingWidth": 320}, "themeVariables": {"fontFamily": "Inter, Segoe UI, Helvetica, Arial, sans-serif", "fontSize": "15px", "lineColor": "#64748B", "primaryTextColor": "#0F172A", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#F8FAFC", "clusterBorder": "#CBD5E1"}}}%%
+flowchart LR
+    CLIENT(["👤 <b>Cliente</b><br/><small>terminal · UI · curl</small>"]):::client
+
+    subgraph DOCKER["🐳 Contenedor care-sound-monitor:&lt;versión&gt;"]
+        direction LR
+        subgraph API["🌐 API · care_sound_monitor.api"]
+            HTTP["<b>Adaptador de entrada</b><br/>app.py · FastAPI<br/><small>archivo o base64 → bytes</small>"]:::adapter
+            PORT{{"🔌 <b>Puerto</b><br/>SoundPredictor"}}:::port
+        end
+        subgraph CORE["🧠 Inferencia · care_sound_monitor.inference"]
+            PRED["<b>Predictor</b><br/><small>bytes → onda → limpieza<br/>→ YAMNet → M3</small>"]:::core
+            BUNDLE[("📦 <b>models/serving/</b><br/><small>modelo · YAMNet · etiquetas · configuración</small>")]:::bundle
+        end
+    end
+
+    subgraph TRAIN["🏋️ Entorno de entrenamiento"]
+        MLFLOW[("🗂️ <b>Registro MLflow</b><br/><small>esc50-classifier@champion</small>")]:::registry
+    end
+
+    CLIENT ==>|"POST /predict"| HTTP
+    HTTP --> PORT
+    PORT -.->|"implementado por"| PRED
+    PRED -->|"lee al iniciar"| BUNDLE
+    BUNDLE ~~~ MLFLOW
+    MLFLOW -.->|"scripts/inference/main.py export<br/>(antes del despliegue)"| BUNDLE
+
+    classDef client   fill:#E0F2FE,stroke:#0284C7,stroke-width:2px,color:#0C4A6E
+    classDef adapter  fill:#EEF2FF,stroke:#4F46E5,stroke-width:2px,color:#1E1B4B
+    classDef port     fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#78350F
+    classDef core     fill:#D1FAE5,stroke:#059669,stroke-width:2px,color:#064E3B
+    classDef bundle   fill:#CCFBF1,stroke:#0D9488,stroke-width:2px,color:#134E4A
+    classDef registry fill:#F3E8FF,stroke:#9333EA,stroke-width:2px,stroke-dasharray:6 4,color:#3B0764
+
+    style DOCKER fill:#F0F9FF,stroke:#2496ED,stroke-width:2.5px,stroke-dasharray:8 5,color:#075985
+    style API    fill:#F5F7FF,stroke:#818CF8,stroke-width:1.5px,color:#312E81
+    style CORE   fill:#F0FDF4,stroke:#34D399,stroke-width:1.5px,color:#065F46
+    style TRAIN  fill:#FAF5FF,stroke:#C084FC,stroke-width:1.5px,stroke-dasharray:6 4,color:#581C87
+
+    linkStyle 0 stroke:#4F46E5,stroke-width:3px
+    linkStyle 1 stroke:#4F46E5,stroke-width:2px
+    linkStyle 2 stroke:#D97706,stroke-width:2px
+    linkStyle 3 stroke:#059669,stroke-width:2px
+    linkStyle 5 stroke:#9333EA,stroke-width:2px
+%% Source of docs/deployment/images/architecture.png. Render it again with:
+%% mmdc -i docs/deployment/images/architecture.mmd -o docs/deployment/images/architecture.png -b white --size 5000

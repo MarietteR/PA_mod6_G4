@@ -41,7 +41,7 @@ from care_sound_monitor.params import PARAMS_FILE, load_params
 
 log = logging.getLogger("inference")
 
-#: A4.2: minimum agreement with the Phase 3 fold 5 predictions.
+#: Minimum agreement with the Phase 3 fold 5 predictions for the check to pass.
 MIN_AGREEMENT: float = 0.995
 TEST_FOLD: int = 5
 
@@ -63,7 +63,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     pr.add_argument("--top-k", type=int, default=None, help="Number of classes (default: bundle value)")
     pr.add_argument("--bundle", type=Path, default=SERVING_DIR, help="Bundle folder (default: %(default)s)")
 
-    c = sub.add_parser("check", help="Compare the bundle with the Phase 3 fold 5 predictions (A4.2)")
+    c = sub.add_parser("check", help="Compare the bundle with the Phase 3 fold 5 predictions")
     c.add_argument("--bundle", type=Path, default=SERVING_DIR, help="Bundle folder (default: %(default)s)")
     c.add_argument("--dataset-dir", type=Path, default=config.DATASET_DIR,
                    help="Extracted ESC-50 folder (default: %(default)s)")
@@ -108,7 +108,7 @@ def parity(predictor: Predictor, rows: pd.DataFrame, audio_dir: Path) -> dict:
     """Predict each clip of ``rows`` from its WAV file and compare with the column ``pred``."""
     start, mismatches = time.perf_counter(), []
     for row in rows.itertuples(index=False):
-        # The file name is the noise seed of preprocess_clip, as in the feature extraction (plan P7).
+        # The file name is the noise seed of preprocess_clip, as in the feature extraction.
         p = predictor.predict(audio_dir / row.filename, name=row.filename, top_k=1)
         if p.class_id != int(row.pred):
             mismatches.append({"filename": row.filename, "phase3": int(row.pred), "bundle": p.class_id,

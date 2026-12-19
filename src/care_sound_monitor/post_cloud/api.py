@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Annotated, Protocol
 from uuid import uuid4
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -54,7 +54,7 @@ class API:
             return {"status": "ok", "model": model.name, "model_version": model.version}
 
         @self.app.post("/predict")
-        async def predict(file: UploadFile = File(...)) -> dict:
+        async def predict(file: Annotated[UploadFile, File()]) -> dict:
             payload = await file.read()
             if not payload:
                 raise HTTPException(status_code=400, detail="Archivo vacío")

@@ -1,4 +1,4 @@
-# Serving image only (Dockerfile). Same versions as poetry.lock; update both together (plan 2, Q8).
+# Serving image only (Dockerfile). Same versions as poetry.lock; update both together.
 # scikit-learn must be the version in models/serving/serving_config.json, or export the bundle again.
 numpy==2.4.6
 scipy==1.17.1

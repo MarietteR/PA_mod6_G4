@@ -42,7 +42,7 @@ from care_sound_monitor.inference import predict
 predict("data/raw/ESC-50-master/audio/5-221528-A-39.wav").pairs()   # [("glass_breaking", 0.93), ...]
 ```
 
-API REST (fase 4; detalles en [`docs/deployment/deploymentdoc.md`](docs/deployment/deploymentdoc.md)):
+API REST (fase 4; detalles en [`docs/deployment/deploymentdoc.md`](docs/deployment/deploymentdoc.md); diseño del código en [`src/care_sound_monitor/inference/README.md`](src/care_sound_monitor/inference/README.md) y [`src/care_sound_monitor/api/README.md`](src/care_sound_monitor/api/README.md)):
 
 ```bash
 poetry run python scripts/deployment/main.py                # inicia la API en http://localhost:8000 (docs en /docs)
@@ -53,6 +53,8 @@ curl -X POST "http://localhost:8000/predict?top_k=3" -F "file=@data/raw/ESC-50-m
 ```
 
 Notebooks comentados: [`scripts/eda/exploratory_data_analysis.ipynb`](scripts/eda/exploratory_data_analysis.ipynb), [`scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb`](scripts/preprocessing/audio_preprocessing_esc50_revisado.ipynb), [`scripts/feature_extraction/feature_experiments.ipynb`](scripts/feature_extraction/feature_experiments.ipynb), [`scripts/modeling/modeling_experiments.ipynb`](scripts/modeling/modeling_experiments.ipynb) y [`scripts/training/training_validation_experiments.ipynb`](scripts/training/training_validation_experiments.ipynb).
+
+Procedimiento de entrenamiento y evaluación (también en Google Colab): [`scripts/training/README.md`](scripts/training/README.md).
 
 Reportes de modelado: [`docs/modeling/baseline_models.md`](docs/modeling/baseline_models.md) y [`docs/modeling/model_report.md`](docs/modeling/model_report.md). Para ver los experimentos: `poetry run mlflow ui --backend-store-uri sqlite:///mlruns.db`.
 
