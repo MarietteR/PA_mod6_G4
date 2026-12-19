@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es-419">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Care Sound Monitor: presentación final del Grupo 4</title>
+<style>
+:root{
+  --ink:#10213a; --ink2:#51617a; --line:#d5dde8; --plane:#eef2f7; --surface:#fff;
+  --blue:#257de0; --blue-soft:#e3effc; --orange:#f47230; --orange-soft:#fdebe1; --mute:#aab6c5;
+  --night:#0c1a2f; --good:#006c10;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--night);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+.slide{position:absolute;inset:0;background:var(--surface);padding:60px 76px 70px;display:none;flex-direction:column}
+.slide.on{display:flex}
+h1{font-size:76px;line-height:1.06;letter-spacing:-.022em;font-weight:720;text-wrap:balance}
+h2{font-size:44px;line-height:1.14;letter-spacing:-.016em;font-weight:700;max-width:1400px;text-wrap:balance}
+h3{font-size:27px;line-height:1.3;font-weight:680;margin-bottom:10px}
+p,li,td,th{font-size:25px;line-height:1.42}
+.sub{color:var(--ink2);font-size:26px;margin-top:12px;max-width:1340px}
+
+.small,.small *{font-size:20.5px;line-height:1.4}
+.mut{color:var(--ink2)}
+.body{flex:1;margin-top:34px;display:grid;gap:52px;min-height:0}
+.body>div>pre,.body>div>table{align-self:start}
+.sw{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:10px;vertical-align:-1px}
+.c2{grid-template-columns:1fr 1fr}.c32{grid-template-columns:1.45fr 1fr}.c23{grid-template-columns:1fr 1.45fr}
+.col{display:flex;flex-direction:column;gap:24px;min-width:0}
+ul,ol{padding-left:26px}li+li{margin-top:9px}
+code{font-family:var(--mono);font-size:.88em;background:var(--plane);padding:1px 7px;border-radius:5px;white-space:nowrap}
+pre{font-family:var(--mono);font-size:20px;line-height:1.5;background:var(--night);color:#dce7f5;border-radius:12px;padding:20px 24px;white-space:pre}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-weight:620;color:var(--ink2);font-size:19px;border-bottom:2px solid var(--line);padding:8px 14px 8px 0}
+td{border-bottom:1px solid var(--line);padding:11px 14px 11px 0;font-size:23px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.win td{font-weight:700}
+.panel{background:var(--plane);border-radius:14px;padding:24px 28px}
+.warn{background:var(--orange-soft)}
+.foot{position:absolute;left:76px;right:76px;bottom:24px;display:flex;justify-content:space-between;font-size:17px;color:var(--ink2)}
+.big{font-size:132px;line-height:.95;font-weight:730;letter-spacing:-.04em}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}
+.tile b{display:block;font-size:50px;line-height:1.1;letter-spacing:-.02em}
+.tile span{font-size:21px;color:var(--ink2);line-height:1.35;display:block;margin-top:4px}
+svg{display:block;overflow:visible}
+svg text{font-family:inherit;fill:var(--ink)}
+[data-tip]{cursor:default}
+.dark{background:var(--night);color:#f2f6fb}
+.dark .sub,.dark .foot,.dark .mut{color:#a9bad0}
+.dark code{background:#1d304c}
+#tip{position:fixed;z-index:9;background:var(--ink);color:#fff;padding:9px 13px;border-radius:8px;font-size:15px;line-height:1.4;pointer-events:none;opacity:0;max-width:340px;white-space:pre-line}
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--orange);z-index:5}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:#fffbe9;color:#2b2611;padding:18px 28px 24px;z-index:8;display:none;font-size:18px;line-height:1.5;border-top:3px solid #e3c65c}
+#notes.on{display:block}
+#nav{position:fixed;right:16px;bottom:14px;z-index:7;display:flex;gap:6px;opacity:.25;transition:opacity .2s}
+#nav:hover,#nav:focus-within{opacity:1}
+#nav button{font:600 15px system-ui;min-width:38px;height:34px;border:0;border-radius:8px;background:#fff;color:var(--ink);box-shadow:0 1px 5px #0005;cursor:pointer;padding:0 11px}
+button:focus-visible{outline:3px solid var(--orange)}
+aside{display:none}
+.flow{display:flex;align-items:stretch}
+.flow>div{flex:1;background:var(--plane);border-radius:12px;padding:20px 16px;position:relative;margin-right:30px}
+.flow>div:last-child{margin-right:0}
+.flow>div:not(:last-child)::after{content:"";position:absolute;right:-22px;top:50%;width:13px;height:13px;border-top:3px solid var(--ink2);border-right:3px solid var(--ink2);transform:translateY(-50%) rotate(45deg)}
+.flow b{font-size:23px;line-height:1.25;display:block;margin-bottom:7px}.flow span{font-size:20px;line-height:1.36;color:var(--ink2);display:block}
+.flow .hi{background:var(--blue-soft)}.flow .al{background:var(--orange-soft)}
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{height:auto;overflow:visible;background:#fff}
+  #stage{position:static;transform:none!important;width:1600px;height:auto}
+  .slide{display:flex!important;position:relative;inset:auto;width:1600px;height:900px;break-after:page;overflow:hidden}
+  #nav,#bar,#tip,#notes{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main id="stage">
+
+<section class="slide dark">
+  <div style="margin-top:34px">
+    <h1 style="max-width:1250px">Escuchar el hogar para avisar a tiempo</h1>
+    <p class="sub" style="font-size:30px;max-width:1120px;margin-top:24px">Sistema de reconocimiento de sonidos para apoyar el cuidado de personas con necesidades especiales</p>
+  </div>
+  <div style="margin-top:auto"><svg id="cover" width="1448" height="250" role="img" aria-label="Forma de onda de un vidrio que se rompe"></svg>
+  <p class="small mut" style="margin-top:14px">Sonido real: un vidrio se rompe (clip 5-221528-A-39 de ESC-50). Respuesta del sistema: <code>glass_breaking</code>, probabilidad 0,958, alerta activa.</p></div>
+  <p style="margin-top:34px;margin-bottom:14px">Grupo 4: Mariette Rodríguez, David Rodríguez y Brayan Sáenz. Diciembre de 2026.</p>
+  <aside>Presente al equipo. Diga el propósito en una frase: el sistema escucha un clip de 5 segundos, dice qué sonido es y decide si debe avisar. La onda de la portada es un clip real del conjunto de datos. El modelo lo clasifica de forma correcta.</aside>
+</section>
+
+<section class="slide">
+  <h2>Un cuidador no puede escuchar la casa todo el día</h2>
+  <p class="sub">Muchas personas que necesitan apoyo viven solas o con acompañamiento parcial. El sistema ayuda a decidir qué sonidos importan y cuándo avisar.</p>
+  <div class="body c23">
+    <div class="col">
+      <div class="panel warn"><h3>Error 1: no avisar</h3><p>Una alerta omitida puede retrasar la atención.</p></div>
+      <div class="panel"><h3>Error 2: avisar de más</h3><p>Con muchas falsas alarmas, el cuidador ignora el sistema.</p></div>
+      <p class="mut">El sistema es un apoyo. No es un dispositivo médico, no identifica a las personas y no detecta caídas ni gritos.</p>
+    </div>
+    <div class="col">
+      <h3>Las 50 clases de sonido, según su uso</h3>
+      <svg id="groups" width="820" height="60" role="img" aria-label="Clases por grupo: urgente 1, salud 4, actividad 16, ambiente 29"></svg>
+      <table><tr><th>Grupo</th><th class="n">Clases</th><th style="padding-left:30px">Uso en el sistema</th></tr>
+      <tr><td><span class="sw" style="background:#f47230"></span><b>Urgente</b></td><td class="n">1</td><td style="padding-left:30px">Vidrio roto: aviso inmediato</td></tr>
+      <tr><td><span class="sw" style="background:#257de0"></span><b>Salud</b></td><td class="n">4</td><td style="padding-left:30px">Tos, estornudo, respiración y ronquido: conteo y tendencia</td></tr>
+      <tr><td><span class="sw" style="background:#84b9f3"></span><b>Actividad</b></td><td class="n">16</td><td style="padding-left:30px">Pasos, puertas, agua: señales de rutina</td></tr>
+      <tr><td><span class="sw" style="background:#cbd5e1"></span><b>Ambiente</b></td><td class="n">29</td><td style="padding-left:30px">Animales, clima, tráfico: se descartan</td></tr></table>
+    </div>
+  </div>
+  <aside>Explique los dos errores antes de mostrar cualquier métrica. Esos dos errores definen cómo medimos el modelo. Aclare que hoy solo el grupo urgente genera una alerta. El conteo de salud y la señal de rutina son usos previstos en el acta; todavía no están construidos.</aside>
+</section>
+
+<section class="slide">
+  <h2>El modelo final obtiene más del doble que la línea base</h2>
+  <p class="sub">Resultado en el fold 5, que se reservó para la prueba final.</p>
+  <div class="body c2">
+    <div class="col">
+      <div><div class="big">0,869</div><p style="margin-top:14px">de F1 macro en 50 clases</p></div>
+      <svg id="hero" width="680" height="210" role="img" aria-label="F1 macro: azar 0,012, línea base 0,389, modelo final 0,869"></svg>
+      <p class="small mut">F1 macro: combina precisión y detección en cada clase y da el mismo peso a las 50. Va de 0 a 1.</p>
+    </div>
+    <div class="col" style="justify-content:space-between">
+      <div class="tiles">
+        <div class="tile"><b>36 de 40</b><span>vidrios rotos detectados (validación en 5 folds)</span></div>
+        <div class="tile"><b>3</b><span>falsas alarmas de vidrio en 1.951 clips de otros sonidos</span></div>
+        <div class="tile"><b>41 ms</b><span>por solicitud en Docker (mediana de 50)</span></div>
+        <div class="tile"><b>397 de 397</b><span>predicciones iguales entre el servicio y la evaluación</span></div>
+      </div>
+      <div class="panel"><h3>Cumple las dos metas propuestas</h3><p>F1 macro de 0,75 o más, y detección de vidrio roto de 0,85 o más (obtuvo 0,900).</p><p class="small mut" style="margin-top:8px">El equipo técnico propuso estas metas. El acta del proyecto aún no las confirma.</p></div>
+    </div>
+  </div>
+  <aside>Esta es la diapositiva para quien solo tiene un minuto. Línea base: MFCC con regresión logística, 0,389. Modelo final: 0,869. Diga con claridad que las metas son una propuesta del equipo técnico: en el acta siguen marcadas como pendientes.</aside>
+</section>
+
+<section class="slide">
+  <h2>Trabajamos en cuatro fases con la metodología TDSP</h2>
+  <p class="sub">Las fechas vienen del historial de Git. Los triángulos son las versiones publicadas con un tag.</p>
+  <div class="body" style="gap:26px;grid-template-rows:auto 1fr">
+    <svg id="gantt" width="1448" height="250" role="img" aria-label="Cronograma real de las fases del proyecto"></svg>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:34px">
+      <div><h3>1. Negocio y datos</h3><p class="small">Acta del proyecto, descarga verificada de ESC-50, 15 controles de integridad y datos crudos en DVC.</p></div>
+      <div><h3>2. Análisis y limpieza</h3><p class="small">13 figuras de análisis, limpieza del audio, datos v2 y diccionario de datos.</p></div>
+      <div><h3>3. Modelado</h3><p class="small">8 modelos comparados, búsqueda de parámetros, prueba final y registro del ganador en MLflow.</p></div>
+      <div><h3>4. Despliegue</h3><p class="small">Paquete de servicio, API con FastAPI, imagen Docker y documento de operación.</p></div>
+    </div>
+  </div>
+  <aside>TDSP significa Team Data Science Process. La fase 3 tiene dos tramos: el 10 y 11 de diciembre se escribió el código y el primer reporte; el 18 y 19 se entrenó en Google Colab y se cerraron los reportes. Por eso se superpone con la fase 4. La fase 4 está en main, pero todavía no tiene tag.</aside>
+</section>
+
+<section class="slide">
+  <h2>2.000 clips, 50 clases y una regla: nunca separar al azar</h2>
+  <p class="sub">ESC-50 es un conjunto público de sonidos. Cada clip dura 5 segundos y cada clase tiene 40 clips.</p>
+  <div class="body" style="gap:30px;grid-template-rows:auto 1fr">
+    <svg id="folds" width="1448" height="216" role="img" aria-label="Uso de los cinco folds"></svg>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:46px">
+      <div><h3>Por qué no al azar</h3><p>Los 2.000 clips salen de 1.524 grabaciones. Si una grabación queda en entrenamiento y en prueba, el resultado es falso. Los folds mantienen juntos los clips de una grabación.</p></div>
+      <div><h3>Qué encontramos</h3><p>4 grabaciones aparecen en dos clases y en folds distintos, por ejemplo gallo y gallina. Excluimos sus 9 clips. Quedan 1.991.</p></div>
+      <div><h3>Cómo lo verificamos</h3><p>La descarga usa un commit fijo y una suma SHA-256. De 15 controles, 14 pasan y 1 es la advertencia de esas 4 grabaciones.</p></div>
+    </div>
+  </div>
+  <aside>Un fold es una de las cinco partes del conjunto de datos. El autor de ESC-50 ya las define. Las particiones sin los clips excluidos son: 1.196 de entrenamiento, 398 de validación y 397 de prueba. La licencia de ESC-50 es CC BY-NC: solo uso no comercial.</aside>
+</section>
+
+<section class="slide">
+  <h2>El silencio revelaba la clase y lo corregimos antes de entrenar</h2>
+  <p class="sub">El autor completó los sonidos cortos con ceros hasta llegar a 5 segundos. Un modelo podía aprender ese relleno y no el sonido.</p>
+  <div class="body c32">
+    <div class="col" style="gap:14px">
+      <h3 style="margin:0">Original: el vidrio suena y después hay 4,2 s de ceros</h3>
+      <svg id="w1" width="820" height="150" role="img" aria-label="Onda original"></svg>
+      <h3 style="margin:8px 0 0">Limpio: sin ceros, con ruido de fondo suave y posición variable</h3>
+      <svg id="w2" width="820" height="150" role="img" aria-label="Onda limpia"></svg>
+      <p class="small mut">Clip real 3-203377-A-39. Otros pasos: remuestreo a 16 kHz y nivel ajustado a −26 dBFS, con límite de pico.</p>
+    </div>
+    <div class="col">
+      <div><h3>Clips con relleno, por grupo</h3><svg id="pad" width="560" height="190" role="img" aria-label="Urgente 87,5 por ciento, salud 45, actividad 25, ambiente 11,6"></svg></div>
+      <div><h3>Aciertos de un modelo que no oye el sonido</h3>
+      <table><tr><th>Solo ve</th><th class="n">Antes</th><th class="n">Después</th></tr>
+      <tr><td>Posición del relleno</td><td class="n">3,7 %</td><td class="n"><b>2,3 %</b></td></tr>
+      <tr><td>7 medidas básicas</td><td class="n">24,8 %</td><td class="n"><b>20,4 %</b></td></tr></table>
+      <p class="small mut" style="margin-top:10px">El azar es 2 %. El 20,4 % restante incluye propiedades reales del sonido, como su duración.</p></div>
+    </div>
+  </div>
+  <aside>Este es el hallazgo más importante de la fase 2. Entrenamos un random forest solo con medidas que no describen el contenido del sonido. Acertó 24,8 %, doce veces el azar. Después de la limpieza, la posición del relleno queda casi en el nivel del azar. No eliminamos todo: el ancho de banda todavía depende de la clase y lo declaramos como limitación.</aside>
+</section>
+
+<section class="slide">
+  <h2>La forma de representar el sonido fue la decisión que más sumó</h2>
+  <p class="sub">El mismo clasificador simple, con tres representaciones distintas. Entrenado con los folds 1 a 3 y medido en el fold 4.</p>
+  <div class="body c32">
+    <div class="col"><h3>F1 macro según la entrada</h3><svg id="feat" width="830" height="300" role="img" aria-label="MFCC 0,451; estadísticas log-mel 0,609; YAMNet 0,867"></svg>
+    <p>YAMNet es una red de Google que ya aprendió de un conjunto de sonidos mucho más grande. Nosotros solo tenemos 24 clips de entrenamiento por clase, por eso ese conocimiento previo ayuda tanto.</p></div>
+    <div class="col">
+      <div class="panel"><h3>Hallazgo: YAMNet se distorsiona con el silencio</h3>
+      <p>En los cuadros casi mudos, sus valores son unas 20 veces mayores. Un modelo podía usar eso para saber qué clip se recortó.</p></div>
+      <div><h3>Decisión: ignorar cuadros bajo −60 dBFS</h3>
+      <table><tr><th></th><th class="n">Antes</th><th class="n">Después</th></tr>
+      <tr><td>F1 macro (fold 4)</td><td class="n">0,852</td><td class="n">0,867</td></tr>
+      <tr><td>Detecta el recorte (0,5 = azar)</td><td class="n">0,864</td><td class="n">0,814</td></tr></table>
+      <p class="small mut" style="margin-top:10px">La mejora de F1 no es concluyente (menos de 0,02). El motivo del cambio es reducir el atajo. La corrección es parcial.</p></div>
+    </div>
+  </div>
+  <aside>Las tres barras usan regresión logística, así la comparación es justa. MFCC: 40 valores que resumen el timbre. Log-mel: 360 estadísticas de frecuencia. YAMNet: 2.048 valores, la media y el máximo de 10 cuadros. El máximo conserva los eventos cortos. Se ignoran 1.008 de 20.000 cuadros, en 250 clips.</aside>
+</section>
+
+<section class="slide">
+  <h2>M3: YAMNet describe el sonido y una regresión logística decide</h2>
+  <p class="sub">El modelo final entrena 12.850 parámetros. YAMNet queda congelado.</p>
+  <div class="body" style="gap:34px;grid-template-rows:auto 1fr">
+    <div class="flow">
+      <div><b>Audio</b><span>Clip de hasta 5 s</span></div>
+      <div><b>Limpieza</b><span>16 kHz, nivel fijo, sin ceros</span></div>
+      <div class="hi"><b>YAMNet</b><span>10 cuadros × 1.024 valores</span></div>
+      <div><b>Media y máximo</b><span>2.048 valores, sin cuadros mudos</span></div>
+      <div><b>Escalado y PCA</b><span>256 valores; conserva 97,5 % de la varianza</span></div>
+      <div class="hi"><b>Regresión logística</b><span>C = 0,01; 50 probabilidades</span></div>
+      <div class="al"><b>Regla de alerta</b><span>Grupo urgente y probabilidad ≥ 0,5</span></div>
+    </div>
+    <div><h3>Los tres candidatos</h3>
+    <table><tr><th>Modelo</th><th>Idea</th><th class="n">Parámetros entrenados</th><th class="n">Entrenamiento por fold</th><th style="padding-left:40px">Qué prueba</th></tr>
+    <tr><td>M1</td><td>Red convolucional sobre la imagen log-mel</td><td class="n">401.170</td><td class="n">67,1 s</td><td style="padding-left:40px">Si basta con aprender desde cero</td></tr>
+    <tr><td>M2</td><td>YAMNet y una capa densa en Keras</td><td class="n">272.818</td><td class="n">13,3 s</td><td style="padding-left:40px">Si una red pequeña mejora la decisión</td></tr>
+    <tr class="win"><td>M3</td><td>YAMNet, PCA y regresión logística</td><td class="n">12.850</td><td class="n">6,8 s</td><td style="padding-left:40px">Si lo simple es suficiente</td></tr></table>
+    <p class="small mut" style="margin-top:14px">Además hay dos referencias (azar y línea base) y tres combinaciones clásicas. En total, 8 modelos con la misma interfaz de código.</p></div>
+  </div>
+  <aside>Los 12.850 parámetros salen de 50 clases por 257: 256 componentes más el sesgo. El flujo de arriba es el mismo en entrenamiento y en producción, porque ambos llaman a las mismas funciones. La regla de alerta no forma parte del modelo: se configura en params.yaml.</aside>
+</section>
+
+<section class="slide">
+  <h2>Elegimos con el fold 4 y medimos una sola vez con el fold 5</h2>
+  <p class="sub">El código bloquea el fold 5 hasta que el ganador está fijo. Así el resultado final no influye en la elección.</p>
+  <div class="body" style="gap:36px;grid-template-rows:auto 1fr">
+    <div class="flow">
+      <div><b>1. Entrenar</b><span>Folds 1, 2 y 3</span></div>
+      <div><b>2. Buscar parámetros</b><span>4 valores para M3, 2 para M1 y 20 combinaciones para M2</span></div>
+      <div class="hi"><b>3. Elegir con el fold 4</b><span>Gana el mayor F1 macro. Si la diferencia es menor que 0,01, gana el más pequeño</span></div>
+      <div><b>4. Fijar</b><span>La elección queda en <code>selection.json</code></span></div>
+      <div class="al"><b>5. Probar</b><span>Fold 5, y validación cruzada de 5 folds</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:56px">
+      <div><h3>F1 macro en el fold 4</h3><svg id="cand" width="760" height="200" role="img" aria-label="M3 0,860; M2 0,839; M1 0,666"></svg></div>
+      <div class="panel warn" style="align-self:start"><h3>Desviación declarada</h3><p>Las corridas finales de M1 usaron SpecAugment. Un experimento posterior mostró que M1 mejora sin él (0,702 frente a 0,674).</p><p style="margin-top:10px">No repetimos la prueba porque el fold 5 ya se había usado. M1 queda muy lejos de M3 y el ganador no cambia.</p></div>
+    </div>
+  </div>
+  <aside>LockedFoldError es el error que aparece si el entrenamiento intenta leer el fold 5. Si alguien entrena de nuevo y cambia el ganador después de la prueba, el comando se detiene. SpecAugment tapa franjas de la imagen para aumentar los datos. Declarar la desviación es parte de la honestidad del resultado.</aside>
+</section>
+
+<section class="slide">
+  <h2>M3 supera a la línea base por 0,435 de F1 macro</h2>
+  <p class="sub">F1 macro de los 8 modelos. La barra es la prueba (fold 5). El punto y la línea son la media y la desviación de los 5 folds.</p>
+  <div class="body c32">
+    <svg id="cmp" width="850" height="540" role="img" aria-label="Comparación de F1 macro de ocho modelos"></svg>
+    <div class="col">
+      <div><h3>Frente a la línea base (B1)</h3><p>Ganancia de 0,435 en los 5 folds. Intervalo del 95 %: 0,413 a 0,463. Es una mejora clara.</p></div>
+      <div><h3>Frente a M2</h3><p>Ventaja de 0,010. Intervalo del 95 %: −0,002 a 0,023. Incluye el cero: <b>no es una diferencia significativa</b>.</p></div>
+      <div class="panel"><h3>Por qué M3</h3><p>Cumple la regla que fijamos antes de la prueba y entrena 21 veces menos parámetros que M2.</p></div>
+      <p class="small mut">Los 5 folds pueden ser un poco optimistas: el fold 4 también sirvió para elegir parámetros.</p>
+    </div>
+  </div>
+  <aside>La ganancia usa bootstrap pareado: 1.000 muestras que toman grabaciones completas. Si alguien pregunta por M2: es un empate estadístico, y M2 tuvo cero falsas alarmas de vidrio. Es una alternativa válida. La referencia publicada de ESC-50 con MFCC y random forest es 44,3 % de exactitud; nuestra réplica obtiene 44,8 % en la prueba.</aside>
+</section>
+
+<section class="slide">
+  <h2>Detecta 36 de 40 vidrios rotos; los motores son su punto débil</h2>
+  <p class="sub">Resultados de M3 en los 5 folds: 1.991 clips y 294 errores.</p>
+  <div class="body c2">
+    <div class="col">
+      <h3 style="margin:0">Cada cuadro es un vidrio roto real</h3>
+      <svg id="dots" width="640" height="236" role="img" aria-label="36 detectados y 4 no detectados"></svg>
+      <table><tr><th>Modelo</th><th class="n">Detectados</th><th class="n">Falsas alarmas</th></tr>
+      <tr><td>B1, línea base</td><td class="n">33 de 40</td><td class="n">25</td></tr>
+      <tr><td>M2</td><td class="n">36 de 40</td><td class="n">0</td></tr>
+      <tr class="win"><td>M3</td><td class="n">36 de 40</td><td class="n">3</td></tr></table>
+      <p class="small mut">Detección de M3: 0,900. Con solo 40 clips, el intervalo del 95 % es amplio: 0,769 a 0,960.</p>
+    </div>
+    <div class="col">
+      <h3 style="margin:0">Las 8 clases con menor F1</h3>
+      <svg id="weak" width="680" height="352" role="img" aria-label="Clases con menor F1"></svg>
+      <p>La confusión más frecuente es helicóptero por avión (10 clips). También confunde tos con estornudo (4 clips), y eso importa para el conteo de salud.</p>
+    </div>
+  </div>
+  <aside>Los 4 vidrios perdidos se clasificaron como abrir una lata (2), clic de ratón (1) y fuego (1). No generan alerta. Las 3 falsas alarmas fueron 2 despertadores y 1 de fuegos artificiales. Contamos en clips, no por hora, porque ESC-50 no es audio continuo. La mayoría de los motores son del grupo ambiente y el sistema los descarta, así que ese error afecta poco a las alertas.</aside>
+</section>
+
+<section class="slide">
+  <h2>Git: una rama por tarea, un pull request por cambio, un tag por fase</h2>
+  <p class="sub">Un flujo con una sola rama estable, <code>main</code>. No usamos la rama <code>develop</code> del Gitflow clásico.</p>
+  <div class="body" style="gap:30px;grid-template-rows:auto 1fr">
+    <svg id="git" width="1448" height="290" role="img" aria-label="Ramas, pull requests y tags por fase"></svg>
+    <div style="display:grid;grid-template-columns:.55fr 1fr 1fr;gap:50px">
+      <div class="tiles" style="gap:14px;grid-template-columns:1fr"><div class="tile" style="display:flex;gap:14px;align-items:baseline"><b style="min-width:64px">59</b><span>commits en main</span></div><div class="tile" style="display:flex;gap:14px;align-items:baseline"><b style="min-width:64px">17</b><span>PR integrados</span></div><div class="tile" style="display:flex;gap:14px;align-items:baseline"><b style="min-width:64px">3</b><span>tags publicados</span></div></div>
+      <div><h3>El flujo de cada cambio</h3><ol><li>Crear una rama desde <code>main</code>.</li><li>Hacer commits con prefijo: <code>feat</code>, <code>fix</code>, <code>docs</code>.</li><li>Abrir el pull request y revisarlo.</li><li>Integrar a <code>main</code>.</li></ol></div>
+      <div><h3>Qué guarda Git</h3><p>Código, parámetros, documentos, reportes y figuras. También los punteros de DVC. No guarda audio ni modelos.</p><p class="small mut" style="margin-top:12px">Pendiente: agregar la carpeta de pruebas y crear el tag de la fase 4.</p></div>
+    </div>
+  </div>
+  <aside>Si el público conoce Gitflow: este flujo se parece más a GitHub Flow, con tags por fase. Las ramas usan el nombre de la persona y la fase. Las 229 pruebas automáticas pasan en el equipo local, pero la carpeta tests aún no está en Git. No hay integración continua configurada.</aside>
+</section>
+
+<section class="slide">
+  <h2>DVC: versiona los datos y describe el camino hasta el modelo</h2>
+  <p class="sub">Git guarda un archivo pequeño con la huella de los datos. DVC administra los 884 MB reales.</p>
+  <div class="body" style="gap:26px;grid-template-rows:auto 1fr">
+    <svg id="dag" width="1448" height="262" role="img" aria-label="Grafo de las siete etapas de dvc.yaml"></svg>
+    <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:54px">
+      <table><tr><th>Cuándo</th><th>Para qué se usó</th></tr>
+      <tr><td>Fase 1</td><td><code>dvc add</code> registra los datos crudos (v1): 2.011 archivos</td></tr>
+      <tr><td>Fase 2</td><td>Etapas <code>preprocess</code> y <code>eda</code>: datos limpios (v2) y figuras</td></tr>
+      <tr><td>Fase 3</td><td>Etapas <code>features</code>, <code>modeling</code>, <code>train</code> y <code>evaluate</code></td></tr>
+      <tr><td>Fase 4</td><td>Etapa <code>export</code>: paquete de servicio</td></tr></table>
+      <div class="panel warn" style="align-self:start"><h3>Estado real</h3><p>Las 7 etapas están declaradas, pero el equipo ejecutó los scripts de forma directa. Aún no existe <code>dvc.lock</code> ni un almacenamiento remoto.</p><p style="margin-top:10px">Hoy DVC versiona solo los datos crudos. Falta <code>dvc commit</code>, un remoto y <code>dvc push</code>.</p></div>
+    </div>
+  </div>
+  <aside>Cada etapa declara sus entradas, parámetros y salidas. Con dvc repro, DVC repite solo lo que cambió. Sea transparente: sin dvc.lock, DVC considera que todas las etapas cambiaron, y dvc repro volvería a entrenar y a usar el fold 5. Por eso la acción recomendada es dvc commit, que registra el estado actual sin ejecutar nada. Los datos crudos se pueden recuperar sin remoto: la descarga usa un commit fijo y SHA-256.</aside>
+</section>
+
+<section class="slide">
+  <h2>MLflow: registra cada entrenamiento e identifica al ganador</h2>
+  <p class="sub">Se usó en la fase 3 para registrar experimentos y en la fase 4 como origen del modelo que se sirve.</p>
+  <div class="body" style="gap:34px;grid-template-rows:auto 1fr">
+    <div class="flow">
+      <div><b>Entrenamiento</b><span>Cada corrida abre un registro</span></div>
+      <div><b>Seguimiento</b><span>Parámetros, métricas, pérdida por época y 4 etiquetas de origen</span></div>
+      <div class="hi"><b>Registro de modelos</b><span><code>esc50-classifier</code>, versión 1</span></div>
+      <div class="hi"><b>Alias champion</b><span>Señala el modelo vigente</span></div>
+      <div class="al"><b>Exportación</b><span>Paquete <code>models/serving</code> con versión y run ID</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:56px">
+      <div><h3>65 corridas, según su propósito</h3><svg id="runs" width="780" height="236" role="img" aria-label="Búsqueda 26, notebook 19, semillas 12, validación cruzada 8"></svg></div>
+      <div class="col"><div><h3>Tres experimentos</h3><p><code>esc50-yamnet</code> 41 corridas, <code>esc50-cnn</code> 14 y <code>esc50-baseline</code> 10.</p></div>
+      <div class="panel warn"><h3>Límite de la trazabilidad</h3><p>La etiqueta <code>git_commit</code> dice <code>unknown</code>: el código llegó a Colab sin la carpeta de Git. El reporte documenta el commit real, <code>b1bc09e</code>. El código ya acepta ese dato en una variable.</p></div></div>
+    </div>
+  </div>
+  <aside>MLflow guarda todo en un archivo SQLite local, mlruns.db. Las etiquetas son git_commit, git_dirty, data_version y tdsp_stage. La búsqueda son 4 corridas de M3, 2 de M1 y 20 de M2. El entrenamiento y la evaluación tardaron cerca de 30 minutos en una GPU T4 de Google Colab. En producción no se usa MLflow: el servicio solo lee el paquete exportado.</aside>
+</section>
+
+<section class="slide">
+  <h2>FastAPI: la web y el modelo están separados</h2>
+  <p class="sub">Arquitectura de puertos y adaptadores. Podemos cambiar el modelo sin tocar la API, y probar la API sin cargar TensorFlow.</p>
+  <div class="body" style="gap:26px;grid-template-rows:auto 1fr">
+    <svg id="arch" width="1448" height="290" role="img" aria-label="Cliente, adaptador FastAPI, puerto SoundPredictor, Predictor, paquete de servicio y registro MLflow"></svg>
+    <div style="display:grid;grid-template-columns:1.22fr 1fr;gap:46px">
+<pre>POST /predict?top_k=1        archivo o base64
+{
+  "label": "glass_breaking", "probability": 0.958,
+  "use_group": "urgent",     "alert": true,
+  "model": {"name": "M3", "version": "1"}, …
+}</pre>
+      <ul><li><code>GET /health</code> indica si el modelo está cargado.</li><li>El audio no se guarda ni se escribe en los registros.</li><li>Clave de acceso opcional y límite de 5 MB.</li><li>Acepta audio de 0,25 a 30 s. Analiza los primeros 5 s, después de quitar el silencio.</li></ul>
+    </div>
+  </div>
+  <aside>El puerto es SoundPredictor: un contrato con una función predict y los datos del modelo. La API solo conoce ese contrato. El paquete de servicio se verifica al iniciar: archivos completos, suma SHA-256 y versión de scikit-learn. Los errores tienen códigos claros: 400 si no es audio, 401 si falta la clave, 413 si es muy grande, 415 si el formato no se acepta, 422 si el audio no sirve, 503 si el modelo no está listo.</aside>
+</section>
+
+<section class="slide">
+  <h2>El servicio responde en 41 ms y puede funcionar dentro de la casa</h2>
+  <p class="sub">Mediciones reales con el modelo final en Docker, en un Apple M1 Pro.</p>
+  <div class="body c32">
+    <div class="col">
+      <table><tr><th>Medida</th><th class="n">Resultado</th><th class="n">Meta</th><th style="padding-left:34px">Estado</th></tr>
+      <tr><td>Respuesta, mediana de 50 solicitudes</td><td class="n">41 ms</td><td class="n">sin meta</td><td style="padding-left:34px">Informativo</td></tr>
+      <tr><td>Respuesta, percentil 95</td><td class="n">58 ms</td><td class="n">&lt; 500 ms</td><td style="padding-left:34px">✓ Cumple</td></tr>
+      <tr><td>Arranque hasta estar listo</td><td class="n">3,9 s</td><td class="n">&lt; 30 s</td><td style="padding-left:34px">✓ Cumple</td></tr>
+      <tr><td>Igualdad con la evaluación</td><td class="n">100 %</td><td class="n">≥ 99,5 %</td><td style="padding-left:34px">✓ Cumple</td></tr>
+      <tr><td>Memoria</td><td class="n">493 MiB</td><td class="n">sin meta</td><td style="padding-left:34px">Informativo</td></tr>
+      <tr><td><b>Tamaño de la imagen</b></td><td class="n"><b>2,79 GB</b></td><td class="n">&lt; 2 GB</td><td style="padding-left:34px"><b>✗ No cumple</b></td></tr></table>
+      <p class="small mut">TensorFlow ocupa 2,04 GB de la imagen. Una opción futura es convertir el modelo a ONNX o TFLite.</p>
+      <div class="flow"><div><b>export</b><span>crear el paquete</span></div><div><b>check</b><span>comparar 397 clips</span></div><div><b>docker build</b><span>etiqueta = versión</span></div><div><b>/health</b><span>confirmar el inicio</span></div></div>
+    </div>
+    <div class="col">
+      <div><h3>Costo mensual aproximado</h3><table><tr><th>Opción</th><th class="n">USD</th></tr>
+      <tr><td>Computador local (referencia)</td><td class="n">0</td></tr><tr><td>Cloud Run, uso de demostración</td><td class="n">≈ 0</td></tr><tr><td>AWS EC2 <code>t3.medium</code></td><td class="n">≈ 30</td></tr><tr><td>Cloud Run, siempre activo</td><td class="n">≈ 75</td></tr></table>
+      <p class="small mut" style="margin-top:10px">Precios consultados el 18 de diciembre de 2026. No incluye electricidad, disco ni mantenimiento.</p></div>
+      <div class="panel"><h3>Por qué en la casa</h3><p>El audio del hogar es privado. Con un equipo local, el audio no sale de la vivienda.</p></div>
+    </div>
+  </div>
+  <aside>No hay una dirección pública: el servicio funciona en local y en Docker. Para volver a una versión anterior se inicia la imagen con la etiqueta anterior. El mantenimiento se estima en unas 4 horas al mes. Cada modelo nuevo pide unas 2 horas más.</aside>
+</section>
+
+<section class="slide dark">
+  <h2 style="font-size:56px">El siguiente paso es probar con sonidos reales del hogar</h2>
+  <div class="body" style="grid-template-columns:repeat(3,1fr);gap:60px;margin-top:54px">
+    <div><h3 style="font-size:28px;margin-bottom:18px">Lo que logramos</h3><ul><li>Un modelo simple y estable: 0,869 de F1 macro en la prueba.</li><li>36 de 40 vidrios rotos detectados, con 3 falsas alarmas.</li><li>Un servicio que reproduce las 397 predicciones de la prueba.</li><li>Decisiones y desviaciones documentadas.</li></ul></div>
+    <div><h3 style="font-size:28px;margin-bottom:18px">Lo que todavía no sabemos</h3><ul><li>Cómo funciona con otro micrófono, distancia y ruido.</li><li>Cuántas falsas alarmas da por hora: ESC-50 no es audio continuo.</li><li>Qué hace ante un sonido desconocido: hoy elige la clase más parecida.</li></ul></div>
+    <div><h3 style="font-size:28px;margin-bottom:18px">Lo que sigue</h3><ol><li>Grabar y evaluar audio real del hogar.</li><li>Confirmar las metas en el acta.</li><li>Completar DVC, subir las pruebas a Git y crear el tag de la fase 4.</li><li>Construir el panel, el día simulado y el envío de avisos.</li></ol></div>
+  </div>
+  <p class="mut" style="margin-bottom:16px">Detalle técnico: <code>reports/presentation/brochure/README.md</code>. Datos: ESC-50 (Piczak, 2015), licencia CC BY-NC. Gracias.</p>
+  <aside>Cierre con la petición concreta: permiso y apoyo para grabar audio real del hogar, y confirmación de las metas. Diga con claridad que el acta define el panel y el día sintético, y que esos entregables no se construyeron en esta etapa. El servicio calcula la alerta, pero no la envía a un dispositivo.</aside>
+</section>
+</main>
+<div id="tip" role="status"></div><div id="bar"></div><div id="notes" aria-live="polite"></div>
+<nav id="nav" aria-label="Controles"><button data-a="prev" aria-label="Anterior">←</button><button data-a="next" aria-label="Siguiente">→</button><button data-a="notes">Notas (N)</button><button data-a="full">Pantalla (F)</button></nav>
+<script>
+const D={"cover":{"file":"5-221528-A-39.wav","raw":[0.002,0.001,0.002,0.001,0.001,0.002,0.001,0.002,0.001,0.001,0.001,0.001,0.001,0.001,1.0,1.0,0.979,0.412,0.314,0.155,0.148,0.1,0.064,0.099,0.091,0.065,0.17,0.149,0.108,0.033,0.082,0.094,0.023,0.01,0.012,0.011,0.018,0.014,0.008,0.004,0.004,0.002,0.002,0.002,0.002,0.001,0.001,0.001,0.001,0.001,0.002,0.001,0.002,0.002,0.002,0.002,0.001,0.001,0.002,0.001,0.002,0.001,0.002,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.002,0.001,0.002,0.001,0.001,0.002,0.001,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"clean":[0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.002,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.0,0.001,0.001,0.001,0.001,0.95,0.874,0.517,0.222,0.176,0.099,0.088,0.058,0.045,0.049,0.025,0.037,0.073,0.083,0.034,0.015,0.049,0.018,0.01,0.007,0.007,0.006,0.009,0.005,0.005,0.003,0.002,0.002,0.002,0.002,0.002,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.002,0.001,0.001,0.001,0.001,0.002,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.002,0.001,0.002,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.001],"off":1.76925,"ev":1.922375},"clean":{"file":"3-203377-A-39.wav","raw":[0.993,1.0,0.984,0.724,0.573,0.388,0.216,0.194,0.151,0.244,0.14,0.313,0.195,0.084,0.126,0.151,0.066,0.845,0.18,0.075,0.053,0.051,0.111,0.292,0.192,0.037,0.067,0.098,0.065,0.042,0.016,0.023,0.007,0.023,0.014,0.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"clean":[0.007,0.006,0.005,0.007,0.004,0.006,0.005,0.004,0.006,0.006,0.005,0.005,0.006,0.005,0.005,0.004,0.003,0.004,0.004,0.004,0.004,0.004,0.004,0.005,0.004,0.006,0.004,0.006,0.006,0.006,0.005,0.004,0.004,0.004,0.005,0.004,0.005,0.005,0.005,0.348,0.783,0.442,0.224,0.188,0.158,0.057,0.094,0.093,0.196,0.087,0.15,0.094,0.05,0.047,0.084,0.03,0.259,0.056,0.036,0.026,0.024,0.032,0.091,0.039,0.013,0.013,0.015,0.014,0.012,0.008,0.006,0.003,0.018,0.012,0.006,0.002,0.004,0.004,0.005,0.006,0.005,0.004,0.004,0.004,0.004,0.004,0.004,0.004,0.005,0.004,0.006,0.005,0.004,0.004,0.006,0.006,0.008,0.007,0.006,0.006,0.005,0.005,0.004,0.004,0.004,0.004,0.003,0.008,0.005,0.005,0.004,0.004,0.004,0.005,0.003,0.004,0.006,0.003,0.003,0.003,0.004,0.004,0.004,0.005,0.005,0.006,0.005,0.004,0.004,0.004,0.004,0.004,0.006,0.006,0.005,0.005,0.005,0.006,0.004,0.004,0.004,0.005,0.005,0.005,0.005,0.004,0.005,0.003,0.004,0.006,0.005,0.004,0.005,0.006,0.004,0.005,0.005,0.004,0.005,0.006,0.004,0.005,0.004,0.004,0.003,0.004,0.004,0.005,0.007,0.004,0.004,0.004,0.006,0.006,0.005,0.004,0.003,0.005,0.005,0.005,0.006,0.004,0.004,0.004,0.006,0.005,0.005,0.004,0.004,0.005,0.007,0.006,0.005,0.005,0.005,0.005,0.005,0.006,0.005,0.004,0.006,0.004,0.005,0.005,0.006,0.005,0.005,0.005,0.004,0.005,0.004,0.005,0.003,0.004,0.005,0.006,0.005,0.006,0.006,0.005],"off":0.8890625,"ev":0.840125},"models":{"B0":{"val":0.018298324998015404,"test":0.011662,"cv":0.015473,"sd":0.007192,"params":0,"sec":0.0,"urgent":{"hits":0,"clips":40,"recall":0.0,"recall_low":0.0,"recall_high":0.087622,"false_alarms":41,"precision":0.0},"groups":{"activity":0.010138,"ambient":0.017673,"health":0.026496,"urgent":0.0},"gain":{"gain":-0.403699,"low":-0.423426,"high":-0.377481}},"B1":{"val":0.45130876550350235,"test":0.38852,"cv":0.411869,"sd":0.0361,"params":2050,"sec":0.8,"urgent":{"hits":33,"clips":40,"recall":0.825,"recall_low":0.6805,"recall_high":0.912546,"false_alarms":25,"precision":0.568966},"groups":{"activity":0.390979,"ambient":0.428878,"health":0.399774,"urgent":0.673469},"gain":{"gain":0.0,"low":0.0,"high":0.0}},"F1_RF":{"val":0.43687574496317266,"test":0.419238,"cv":0.43079,"sd":0.026961,"params":0,"sec":6.58,"urgent":{"hits":25,"clips":40,"recall":0.625,"recall_low":0.470324,"recall_high":0.75777,"false_alarms":38,"precision":0.396825},"groups":{"activity":0.412181,"ambient":0.444789,"health":0.447599,"urgent":0.485437},"gain":{"gain":0.016079,"low":-0.008168,"high":0.040227}},"F1_S1_RF":{"val":0.37128356268550106,"test":0.356983,"cv":0.34769,"sd":0.042439,"params":0,"sec":6.63,"urgent":{"hits":22,"clips":40,"recall":0.55,"recall_low":0.398291,"recall_high":0.692947,"false_alarms":33,"precision":0.4},"groups":{"activity":0.347948,"ambient":0.354481,"health":0.31979,"urgent":0.463158},"gain":{"gain":-0.067525,"low":-0.094464,"high":-0.039662}},"F2_SVM":{"val":0.6245420280128182,"test":0.507764,"cv":0.546348,"sd":0.057061,"params":0,"sec":0.37,"urgent":{"hits":25,"clips":40,"recall":0.625,"recall_low":0.470324,"recall_high":0.75777,"false_alarms":13,"precision":0.657895},"groups":{"activity":0.538061,"ambient":0.56101,"health":0.570697,"urgent":0.641026},"gain":{"gain":0.136728,"low":0.110284,"high":0.162343}},"M1":{"val":0.6660055503701913,"test":0.611145,"cv":0.624442,"sd":0.05862,"params":401170,"sec":67.13,"urgent":{"hits":31,"clips":40,"recall":0.775,"recall_low":0.624969,"recall_high":0.876839,"false_alarms":14,"precision":0.688889},"groups":{"activity":0.650409,"ambient":0.62102,"health":0.692629,"urgent":0.729412},"gain":{"gain":0.219008,"low":0.18976,"high":0.246063}},"M2":{"val":0.8390337457520118,"test":0.827431,"cv":0.841939,"sd":0.013863,"params":272818,"sec":13.31,"urgent":{"hits":36,"clips":40,"recall":0.9,"recall_low":0.769482,"recall_high":0.96042,"false_alarms":0,"precision":1.0},"groups":{"activity":0.792534,"ambient":0.870836,"health":0.830577,"urgent":0.947368},"gain":{"gain":0.424776,"low":0.401816,"high":0.453036}},"M3":{"val":0.8595946011333007,"test":0.869071,"cv":0.852464,"sd":0.018723,"params":12850,"sec":6.77,"urgent":{"hits":36,"clips":40,"recall":0.9,"recall_low":0.769482,"recall_high":0.96042,"false_alarms":3,"precision":0.923077},"groups":{"activity":0.830018,"ambient":0.866958,"health":0.845698,"urgent":0.911392},"gain":{"gain":0.435011,"low":0.413053,"high":0.463065}}},"per_class":{"dog":0.974,"rooster":0.917,"pig":0.895,"cow":0.9,"frog":0.886,"cat":0.907,"hen":0.946,"insects":0.833,"sheep":0.949,"crow":0.961,"rain":0.897,"sea_waves":0.927,"crackling_fire":0.795,"crickets":0.805,"chirping_birds":0.897,"water_drops":0.691,"wind":0.713,"pouring_water":0.963,"toilet_flush":0.987,"thunderstorm":0.929,"crying_baby":0.975,"sneezing":0.857,"clapping":0.935,"breathing":0.795,"coughing":0.805,"footsteps":0.853,"laughing":0.892,"brushing_teeth":0.889,"snoring":0.925,"drinking_sipping":0.776,"door_wood_knock":0.86,"mouse_click":0.568,"keyboard_typing":0.933,"door_wood_creaks":0.675,"can_opening":0.791,"washing_machine":0.608,"vacuum_cleaner":0.914,"clock_alarm":0.944,"clock_tick":0.732,"glass_breaking":0.911,"helicopter":0.541,"chainsaw":0.889,"siren":0.974,"car_horn":0.902,"engine":0.738,"train":0.925,"church_bells":1.0,"airplane":0.565,"fireworks":0.909,"hand_saw":0.861}};
+const $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
+const B="#257de0",O="#f47230",M="#aab6c5",INK="#10213a",INK2="#51617a",LINE="#d5dde8",PL="#eef2f7",BS="#e3effc",OS="#fdebe1";
+const es=(x,d=3)=>x.toFixed(d).replace(".",",").replace("-","−");
+function el(p,t,a={},txt){const e=document.createElementNS(NS,t);for(const k in a)k==="tip"?e.setAttribute("data-tip",a[k]):e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;(typeof p==="string"?$(p):p).appendChild(e);return e}
+const T=(p,x,y,s,a={})=>el(p,"text",{x,y,"font-size":20,...a},s);
+const barPath=(x,y,w,h,r=4)=>{r=Math.min(r,w);return `M${x},${y}h${w-r}q${r},0 ${r},${r}v${h-2*r}q0,${r} ${-r},${r}h${-(w-r)}z`};
+function hbars(sel,rows,o){const {lw,w,max,step,h=24,fmt=es,fs=20}=o;
+  el(sel,"line",{x1:lw,x2:lw,y1:0,y2:rows.length*step-6,stroke:"#b9c4d2"});
+  rows.forEach((r,i)=>{const y=i*step+(step-h)/2-3,bw=Math.max(2,r.v/max*w);
+    T(sel,lw-14,y+h/2+7,r.n,{"text-anchor":"end","font-size":fs,"font-weight":r.hi?700:400});
+    el(sel,"path",{d:barPath(lw,y,bw,h),fill:r.c||(r.hi?B:M),tip:r.tip||`${r.n}: ${fmt(r.v)}`});
+    T(sel,lw+bw+12,y+h/2+7,fmt(r.v),{"font-size":fs,"font-weight":r.hi?700:500})})}
+function wave(sel,a,W,H,col){const n=a.length,s=W/n;a.forEach((v,i)=>{const h=Math.max(1.5,v*H);el(sel,"rect",{x:i*s,y:(H-h)/2,width:s*.62,height:h,rx:Math.min(1.5,s*.3),fill:col(i,v)})})}
+wave("#cover",D.cover.raw,1448,250,(i)=>i<43?O:"#3d5679");
+// grupos
+{let x=0;[["Urgente",1,O,"#fff"],["Salud",4,B,"#fff"],["Actividad",16,"#84b9f3",INK],["Ambiente",29,"#cbd5e1",INK]].forEach(([n,v,c,t])=>{const w=v/50*(820-6);
+ el("#groups","rect",{x,y:14,width:w,height:28,rx:4,fill:c,tip:`${n}: ${v} de 50 clases`});if(v>1)T("#groups",x+10,35,n==="Salud"?"4":`${n} ${v}`,{"font-size":18,fill:t,style:`fill:${t}`});x+=w+2})}
+const m=D.models;
+hbars("#hero",[{n:"Azar",v:m.B0.test},{n:"Línea base",v:m.B1.test},{n:"Modelo final",v:m.M3.test,hi:1}],{lw:150,w:430,max:1,step:64});
+// cronograma
+{const s="#gantt",d0=-1,days=26,X=d=>170+(d-d0)*(1250/days);// d = días desde 25 nov
+ for(let d=0;d<=24;d++){const dt=new Date(2026,10,25+d);if(d%4===0){el(s,"line",{x1:X(d),x2:X(d),y1:26,y2:236,stroke:LINE});T(s,X(d),16,dt.getDate()+(dt.getMonth()===10?" nov":" dic"),{"font-size":18,"text-anchor":"middle",style:"fill:"+INK2})}}
+ [["Fase 1",[[0,2]],"0.1.0",2,"PR 1 a 6"],["Fase 2",[[5,9]],"0.2.0",9,"PR 7 a 10"],["Fase 3",[[15,17],[23,25]],"0.3.0",17,"PR 11 a 13 y 17"],["Fase 4",[[22,25]],null,0,"PR 14 a 16"]].forEach(([n,bs,tag,td,pr],i)=>{const y=40+i*50;
+  T(s,0,y+22,n,{"font-weight":680,"font-size":22});
+  bs.forEach(([a,b])=>el(s,"rect",{x:X(a),y:y+4,width:X(b)-X(a),height:24,rx:4,fill:B,tip:`${n}: ${pr}`}));
+  const last=bs[bs.length-1][1];
+  if(tag){el(s,"path",{d:`M${X(td)+6},${y+16}l14,-9v18z`,fill:O});T(s,X(td)+26,y+23,`${tag}  ·  ${pr}`,{"font-size":18})}
+  else T(s,X(bs[0][0])-12,y+23,`${pr}  ·  sin tag`,{"font-size":18,"text-anchor":"end"})})}
+// folds
+{const s="#folds",w=270;[[1,BS,"Entrenamiento"],[2,BS,""],[3,BS,""],[4,"#cfe3fb","Validación"],[5,OS,"Prueba final"]].forEach(([k,c],i)=>{const x=i*(w+24.5);el(s,"rect",{x,y:0,width:w,height:104,rx:12,fill:c,tip:`Fold ${k}: 400 clips originales, 80 por categoría principal`});T(s,x+22,45,"Fold "+k,{"font-size":27,"font-weight":700});T(s,x+22,79,"400 clips",{"font-size":21,style:"fill:"+INK2})});
+ [[0,859,"Entrenar: 1.196 clips"],[883.5,270,"Elegir: 398 clips"],[1178,270,"Medir una vez: 397 clips"]].forEach(([x,w,t])=>{el(s,"path",{d:`M${x},122v12h${w}v-12`,fill:"none",stroke:INK2,"stroke-width":2});T(s,x+w/2,166,t,{"text-anchor":"middle","font-size":22,"font-weight":650})});
+ T(s,0,208,"Los totales ya descuentan los 9 clips excluidos. Después, la validación cruzada rota los folds: cada uno es prueba una vez.",{"font-size":19,style:"fill:"+INK2})}
+// ondas
+const clip=D.clean;[["#w1",clip.raw],["#w2",clip.clean]].forEach(([s,a],k)=>{el(s,"rect",{x:0,y:0,width:820,height:128,rx:8,fill:PL});const g=el(s,"g",{transform:"translate(8,4)"});
+ const on=k===0?(i)=>i/220*5<5-4.16:(i)=>{const t=i/220*5;return t>=clip.off-.03&&t<=clip.off+clip.ev};
+ const n=a.length,st=804/n;a.forEach((v,i)=>{const h=Math.max(1.5,v*120);el(g,"rect",{x:i*st,y:(120-h)/2,width:st*.62,height:h,fill:on(i)?O:"#8fa0b5"})});
+ [0,1,2,3,4,5].forEach(t=>T(s,8+t/5*804,148,t+" s",{"font-size":16,"text-anchor":t===0?"start":t===5?"end":"middle",style:"fill:"+INK2}))});
+const pc=x=>es(x,1)+" %";
+hbars("#pad",[{n:"Urgente",v:87.5,c:O,hi:1},{n:"Salud",v:45},{n:"Actividad",v:25},{n:"Ambiente",v:11.6}],{lw:115,w:340,max:100,step:46,fmt:pc,h:22});
+hbars("#feat",[{n:"MFCC, 40 valores",v:.451},{n:"Log-mel, 360 valores",v:.609},{n:"YAMNet, 2.048 valores",v:.867,hi:1}],{lw:240,w:480,max:1,step:92,fs:21});
+hbars("#cand",[{n:"M3",v:m.M3.val,hi:1},{n:"M2",v:m.M2.val},{n:"M1",v:m.M1.val}],{lw:60,w:580,max:1,step:62,fs:22});
+// comparación
+{const s="#cmp",lab={M3:"M3: YAMNet + regresión",M2:"M2: YAMNet + red densa",M1:"M1: red convolucional",F2_SVM:"Log-mel + SVM",F1_RF:"MFCC + random forest",B1:"B1: línea base",F1_S1_RF:"20 MFCC + random forest",B0:"B0: azar"},lw=262,w=520,st=60,X=v=>lw+v*w;
+ [0,.2,.4,.6,.8,1].forEach(v=>{el(s,"line",{x1:X(v),x2:X(v),y1:0,y2:st*8,stroke:v?LINE:"#b9c4d2"});T(s,X(v),st*8+26,es(v,1),{"font-size":17,"text-anchor":"middle",style:"fill:"+INK2})});
+ Object.keys(lab).forEach((k,i)=>{const r=m[k],y=i*st+18,hi=k==="M3",tip=`${lab[k]}\nPrueba: ${es(r.test)}\n5 folds: ${es(r.cv)} ± ${es(r.sd)}`;
+  T(s,lw-14,y+19,lab[k],{"text-anchor":"end","font-size":19.5,"font-weight":hi?700:400});
+  el(s,"path",{d:barPath(lw,y,Math.max(2,r.test*w),24),fill:hi?B:M,tip});
+  el(s,"line",{x1:X(Math.max(0,r.cv-r.sd)),x2:X(r.cv+r.sd),y1:y+12,y2:y+12,stroke:INK,"stroke-width":2});
+  el(s,"circle",{cx:X(r.cv),cy:y+12,r:5.5,fill:INK,stroke:"#fff","stroke-width":2,tip});
+  T(s,Math.max(X(r.test),X(r.cv+r.sd))+12,y+19,es(r.test),{"font-size":19.5,"font-weight":hi?700:500})})}
+// vidrios
+for(let i=0;i<40;i++){const x=(i%10)*62,y=Math.floor(i/10)*50,ok=i<36;el("#dots","rect",{x,y,width:52,height:40,rx:6,fill:ok?B:"#fff",stroke:ok?B:O,"stroke-width":3,tip:ok?"Detectado":"No detectado"});if(!ok)T("#dots",x+26,y+28,"✗",{"text-anchor":"middle","font-size":22,"font-weight":700})}
+T("#dots",0,226,"Azul: detectado (36). Con ✗: no detectado (4).",{"font-size":19,style:"fill:"+INK2});
+const N={helicopter:"Helicóptero",airplane:"Avión",mouse_click:"Clic de ratón",washing_machine:"Lavadora",door_wood_creaks:"Crujido de puerta",water_drops:"Gotas de agua",wind:"Viento",clock_tick:"Tictac de reloj"};
+hbars("#weak",Object.entries(D.per_class).sort((a,b)=>a[1]-b[1]).slice(0,8).map(([k,v])=>({n:N[k],v,tip:`${N[k]} (${k}): F1 ${es(v)}`})),{lw:190,w:390,max:1,step:43,h:22});
+// git
+{const s="#git",y0=200;el(s,"line",{x1:60,x2:1440,y1:y0,y2:y0,stroke:INK,"stroke-width":4});T(s,0,y0+7,"main",{"font-weight":700,"font-size":20});
+ [["Fase 1","acta y datos","PR 1 a 6",90,"0.1.0"],["Fase 2","análisis y limpieza","PR 7 a 10",400,"0.2.0"],["Fase 3","modelos y reporte","PR 11 a 13",710,"0.3.0"],["Fase 4","servicio y API","PR 14 a 16",1000,null],["Fase 3.1","resultados finales","PR 17",1245,null]].forEach(([n,d,pr,x,t],i)=>{const w=i>2?150:200;
+  el(s,"path",{d:`M${x},${y0}C${x+28},${y0} ${x+18},110 ${x+50},110H${x+w-50}C${x+w-18},110 ${x+w-28},${y0} ${x+w},${y0}`,fill:"none",stroke:B,"stroke-width":4});
+  const k=i===4?1:3;for(let j=0;j<k;j++)el(s,"circle",{cx:k===1?x+w/2:x+50+j*(w-100)/2,cy:110,r:8,fill:B,stroke:"#fff","stroke-width":2});
+  el(s,"circle",{cx:x+w,cy:y0,r:10,fill:INK,stroke:"#fff","stroke-width":2});
+  T(s,x+w/2,38,n,{"text-anchor":"middle","font-weight":700,"font-size":22});T(s,x+w/2,64,d,{"text-anchor":"middle","font-size":18,style:"fill:"+INK2});T(s,x+w/2,88,pr,{"text-anchor":"middle","font-size":18});
+  if(t){el(s,"line",{x1:x+w,x2:x+w,y1:y0+10,y2:y0+38,stroke:O,"stroke-width":3});el(s,"rect",{x:x+w-38,y:y0+38,width:76,height:34,rx:6,fill:O});T(s,x+w,y0+61,t,{"text-anchor":"middle","font-weight":700,"font-size":19,style:"fill:#10213a"})}});
+ T(s,1435,y0+60,"Esquema: cada arco agrupa varias ramas",{"text-anchor":"end","font-size":17,style:"fill:"+INK2})}
+// nodos y flechas
+function node(s,x,y,w,h,t,sub,c=PL,o={}){el(s,"rect",{x,y,width:w,height:h,rx:12,fill:c,stroke:o.st||"none","stroke-width":2,"stroke-dasharray":o.da||"none"});T(s,x+w/2,y+(sub?h/2-6:h/2+7),t,{"text-anchor":"middle","font-weight":700,"font-size":21,...(o.mono?{style:"font-family:var(--mono)"}:{})});(Array.isArray(sub)?sub:sub?[sub]:[]).forEach((u,i)=>T(s,x+w/2,y+h/2+20+i*22,u,{"text-anchor":"middle","font-size":17,style:"fill:"+INK2}))}
+function arrow(s,d,o={}){const id="a"+(arrow.i=(arrow.i||0)+1),c=o.c||INK2,df=el(s,"defs"),mk=el(df,"marker",{id,viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:6,markerHeight:6,orient:"auto"});el(mk,"path",{d:"M0,0L10,5L0,10z",fill:c});el(s,"path",{d,fill:"none",stroke:c,"stroke-width":2.5,"marker-end":`url(#${id})`,"stroke-dasharray":o.da||"none"})}
+{const s="#dag",y=94,h=74;node(s,0,y,190,h,"Datos crudos","v1, dvc add",OS);
+ node(s,250,y,190,h,"preprocess","datos v2",BS);node(s,250,0,190,62,"eda","figuras");node(s,500,y,190,h,"features","YAMNet, log-mel",BS);
+ node(s,750,0,190,62,"modeling","comprueba modelos");node(s,750,y,190,h,"train","elige al ganador",BS);node(s,1000,y,190,h,"evaluate","mide y registra",BS);node(s,1250,y,190,h,"export","paquete de servicio",BS);
+ arrow(s,`M192,131H246`);arrow(s,`M442,131H496`);arrow(s,`M692,131H746`);arrow(s,`M942,131H996`);arrow(s,`M1192,131H1246`);
+ arrow(s,`M345,92V66`);arrow(s,`M595,92V31H746`);
+ arrow(s,`M595,170V204H1070V172`);T(s,832,228,"Los datos y las características también llegan a la evaluación",{"text-anchor":"middle","font-size":17,style:"fill:"+INK2});
+ T(s,0,256,"Vista simplificada. El grafo completo se obtiene con dvc dag.",{"font-size":17,style:"fill:"+INK2})}
+hbars("#runs",[{n:"Búsqueda de parámetros",v:26},{n:"Experimentos del notebook",v:19},{n:"Entrenamiento final, fold 4",v:12},{n:"Validación de 5 folds",v:8}],{lw:280,w:400,max:26,step:56,fmt:x=>x.toFixed(0),fs:20});
+{const s="#arch";el(s,"rect",{x:230,y:0,width:890,height:246,rx:16,fill:"none",stroke:B,"stroke-width":2,"stroke-dasharray":"8 6"});T(s,250,32,"Contenedor Docker  care-sound-monitor:1",{"font-size":19,"font-weight":650});
+ T(s,262,78,"API",{"font-size":19,"font-weight":650});T(s,704,78,"Inferencia",{"font-size":19,"font-weight":650});
+ node(s,0,96,150,96,"Cliente","app o curl");node(s,260,96,180,96,"FastAPI",["recibe y valida"],BS);
+ node(s,490,96,170,96,"Puerto",["SoundPredictor"],OS);node(s,702,96,180,96,"Predictor",["limpieza, YAMNet,","M3"],BS);node(s,926,96,172,96,"Paquete",["models/serving"]);
+ node(s,1262,96,180,96,"MLflow",["modelo champion"],"#fff",{st:INK2,da:"6 5"});
+ arrow(s,"M152,144H256",{c:B});T(s,194,130,"POST",{"font-size":17,"text-anchor":"middle"});arrow(s,"M442,144H486",{c:B});arrow(s,"M700,144H664",{da:"5 5"});arrow(s,"M884,144H922");
+ arrow(s,"M1260,144H1102",{da:"5 5"});T(s,1190,130,"export",{"font-size":17,"text-anchor":"middle"});
+ T(s,682,220,"el Predictor cumple el contrato",{"font-size":17,"text-anchor":"middle",style:"fill:"+INK2});T(s,1012,220,"se lee al iniciar",{"font-size":17,"text-anchor":"middle",style:"fill:"+INK2});T(s,1352,220,"solo antes del despliegue",{"font-size":17,"text-anchor":"middle",style:"fill:"+INK2})}
+// navegación
+const S=[...document.querySelectorAll(".slide")];S.forEach((x,i)=>{if(i&&i<S.length-1){const f=document.createElement("div");f.className="foot";f.innerHTML=`<span>Care Sound Monitor, Grupo 4</span><span>${i} de ${S.length-2}</span>`;x.appendChild(f)}});
+let c=0;function go(i){c=Math.max(0,Math.min(S.length-1,i));S.forEach((x,k)=>x.classList.toggle("on",k===c));$("#bar").style.width=c/(S.length-1)*100+"%";$("#notes").textContent=S[c].querySelector("aside").textContent;history.replaceState(null,"","#"+c);$("#tip").style.opacity=0}
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);$("#stage").style.transform=`scale(${k}) translate(-50%,-50%)`}
+const act={prev:()=>go(c-1),next:()=>go(c+1),notes:()=>$("#notes").classList.toggle("on"),full:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
+$("#nav").onclick=e=>{const a=e.target.dataset.a;if(a){act[a]();e.target.blur()}};
+addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;if(e.target.tagName==="BUTTON"&&(k===" "||k==="Enter"))return;
+ if(["ArrowRight","PageDown"," ","ArrowDown"].includes(k)){e.preventDefault();act.next()}else if(["ArrowLeft","PageUp","ArrowUp"].includes(k)){e.preventDefault();act.prev()}else if(k==="Home")go(0);else if(k==="End")go(S.length-1);else if(k==="n"||k==="N")act.notes();else if(k==="f"||k==="F")act.full()});
+let tx=null;addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});addEventListener("touchend",e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)go(c+(d<0?1:-1));tx=null});
+addEventListener("mousemove",e=>{const t=e.target.closest?.("[data-tip]"),b=$("#tip");if(t){b.textContent=t.dataset.tip;b.style.opacity=1;b.style.left=Math.min(e.clientX+14,innerWidth-b.offsetWidth-8)+"px";b.style.top=Math.max(8,e.clientY-b.offsetHeight-12)+"px"}else b.style.opacity=0});
+addEventListener("resize",fit);addEventListener("hashchange",()=>go(+location.hash.slice(1)||0));fit();go(+location.hash.slice(1)||0);
+</script>
+</body>
+</html>
