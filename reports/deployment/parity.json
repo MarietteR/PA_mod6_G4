@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-12-19T04:26:54+00:00",
+  "model": "M3",
+  "registry_version": "1",
+  "clips": 397,
+  "agree": 397,
+  "agreement": 1.0,
+  "min_agreement": 0.995,
+  "passed": true,
+  "probabilities_compared": false,
+  "seconds_per_clip": 0.0326,
+  "mismatches": []
+}
